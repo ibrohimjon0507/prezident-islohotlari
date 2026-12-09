@@ -15,6 +15,7 @@ import { Footer, Header, useAnchor } from "./Chrome";
 import { BOOKS, LIFE, OPPORTUNITIES, PROGRAMS } from "@/lib/data";
 import { UZ_REGIONS } from "@/lib/uzmap";
 import { heroPhoto, lifePhoto, parseNum, type SiteContent } from "@/lib/content";
+import { esc } from "@/lib/site";
 
 export const Arrow = () => (
   <svg className="arr" viewBox="0 0 24 24" aria-hidden="true">
@@ -40,12 +41,13 @@ export function SecHead({ title, sub, light }: { title: string; sub?: string; li
   );
 }
 
-/** Raqam: "1,535" → sanab chiqadi va vergul bilan koʻrsatadi */
-function Num({ v }: { v: string }) {
+/** Raqam: "1,535" → sanab chiqadi va vergul bilan koʻrsatadi.
+ *  Serverda yakuniy qiymat chiqadi (qidiruv tizimlari va JS boʻlmaganda ham toʻgʻri raqam koʻrinadi). */
+export function Num({ v }: { v: string }) {
   const { n, dec } = parseNum(v);
   return (
     <span data-count={n} data-dec={dec}>
-      0
+      {dec ? n.toFixed(dec).replace(".", ",") : String(Math.round(n))}
     </span>
   );
 }
@@ -99,7 +101,7 @@ export default function Site({ c }: { c: SiteContent }) {
     if (auto) tlTimer.current = setInterval(() => setTl((v) => (v + 1) % years.length), 5000);
   }
 
-  const tag = (s: string) => `<p class="m-tag">${s}</p>`;
+  const tag = (s: string) => `<p class="m-tag">${esc(s)}</p>`;
   const regionName = region ? UZ_REGIONS.find((r) => r.id === region)?.name : null;
   const cur = tl >= 0 ? years[tl] : years[0];
   const showPhoto = c.hero.showPhoto;
@@ -175,7 +177,7 @@ export default function Site({ c }: { c: SiteContent }) {
                     type="button"
                     className="pg rv"
                     style={{ transitionDelay: `${i * 0.08}s` }}
-                    onClick={() => openModal(`${tag(`${i + 1}-MILLIY DASTUR`)}<h3>${p.title}</h3><p>${p.text}</p>`)}
+                    onClick={() => openModal(`${tag(`${i + 1}-MILLIY DASTUR`)}<h3>${esc(p.title)}</h3><p>${esc(p.text)}</p>`)}
                   >
                     <span className="pg-frame">
                       <ArchFrame className="arch" />
@@ -329,7 +331,16 @@ export default function Site({ c }: { c: SiteContent }) {
                   </button>
                   <ul role="listbox">
                     {sorted.map((r) => (
-                      <li key={r.id} role="option" aria-selected={r.id === region} onClick={() => (setRegion(r.id), setSelOpen(false))}>
+                      <li
+                        key={r.id}
+                        role="option"
+                        tabIndex={selOpen ? 0 : -1}
+                        aria-selected={r.id === region}
+                        onClick={() => (setRegion(r.id), setSelOpen(false))}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") e.preventDefault(), setRegion(r.id), setSelOpen(false);
+                        }}
+                      >
                         {r.name}
                       </li>
                     ))}
@@ -340,7 +351,7 @@ export default function Site({ c }: { c: SiteContent }) {
                   className="btn btn-teal btn-wide"
                   onClick={() => {
                     if (!regionName) return setSelOpen(true), toast("Avval hududni tanlang");
-                    openModal(`${tag("HUDUDLARDAGI OʻZGARISHLAR")}<h3>${regionName}</h3><p>Ushbu hudud boʻyicha 2016–2026 yillardagi islohotlar natijalari rasmiy manbalar asosida taqdim etiladi.</p>`);
+                    openModal(`${tag("HUDUDLARDAGI OʻZGARISHLAR")}<h3>${esc(regionName)}</h3><p>Ushbu hudud boʻyicha 2016–2026 yillardagi islohotlar natijalari rasmiy manbalar asosida taqdim etiladi.</p>`);
                   }}
                 >
                   Natijalarni koʻrish <Arrow />
@@ -363,7 +374,7 @@ export default function Site({ c }: { c: SiteContent }) {
                   style={{ transitionDelay: `${i * 0.1}s` }}
                   onClick={() =>
                     openModal(
-                      `<div class="m-vid"><img src="${lifePhoto(c, i)}" alt=""><span class="play"><svg viewBox="0 0 20 20"><path d="M5 3v14l12-7z" fill="currentColor"/></svg></span></div><h3>${l.title}</h3><p>${l.text}. Islohotlar inson hayotida — real hikoyalar.</p>`,
+                      `<div class="m-vid"><img src="${esc(lifePhoto(c, i))}" alt="${esc(l.title)}"><span class="play"><svg viewBox="0 0 20 20"><path d="M5 3v14l12-7z" fill="currentColor"/></svg></span></div><h3>${esc(l.title)}</h3><p>${esc(l.text)}. Islohotlar inson hayotida — real hikoyalar.</p>`,
                     )
                   }
                 >
@@ -419,7 +430,7 @@ export default function Site({ c }: { c: SiteContent }) {
             </a>
             <div className="bgrid">
               {BOOKS.map((b, i) => {
-                const open = () => openModal(`${tag("SHAVKAT MIRZIYOYEV")}<h3>${b.title}</h3><p>${b.text}</p>`);
+                const open = () => openModal(`${tag("SHAVKAT MIRZIYOYEV")}<h3>${esc(b.title)}</h3><p>${esc(b.text)}</p>`);
                 return (
                   <div key={b.title} className="bk rv" style={{ transitionDelay: `${i * 0.1}s` }}>
                     <button type="button" className={`book ${b.tone}`} onClick={open} aria-label={b.title}>

@@ -7,17 +7,8 @@ import { countUp, useReveal } from "@/components/ui/useReveal";
 import { ICON_MAP } from "@/components/icons/Icons";
 import { Damask } from "@/components/ornaments/Ornaments";
 import { Footer, Header } from "./Chrome";
-import { Arrow, Chev, SecHead } from "./Site";
-import { parseNum, type Category, type SiteContent } from "@/lib/content";
-
-function Num({ v }: { v: string }) {
-  const { n, dec } = parseNum(v);
-  return (
-    <span data-count={n} data-dec={dec}>
-      0
-    </span>
-  );
-}
+import { Arrow, Chev, Num, SecHead } from "./Site";
+import type { Category, SiteContent } from "@/lib/content";
 
 export default function CategoryView({ c, k }: { c: SiteContent; k: Category }) {
   const root = useRef<HTMLDivElement>(null);

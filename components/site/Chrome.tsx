@@ -49,6 +49,12 @@ export function Header() {
   const [langOpen, setLangOpen] = useState(false);
   const [q, setQ] = useState("");
   const [active, setActive] = useState("");
+  /** Hozircha sayt faqat oʻzbek (lotin) tilida: boshqa tilni tanlaganda aldamchi oʻzgarish oʻrniga xabar chiqadi */
+  const pickLang = (l: string) => {
+    setLangOpen(false);
+    if (l !== "UZ") toast(`${l} versiyasi tayyorlanmoqda`);
+    else setLang(l);
+  };
 
   useEffect(() => {
     const onScroll = () => {
@@ -106,7 +112,16 @@ export function Header() {
             </button>
             <ul role="listbox">
               {["UZ", "ЎЗ", "RU", "EN"].map((l) => (
-                <li key={l} role="option" aria-selected={l === lang} onClick={() => (setLang(l), setLangOpen(false))}>
+                <li
+                  key={l}
+                  role="option"
+                  tabIndex={langOpen ? 0 : -1}
+                  aria-selected={l === lang}
+                  onClick={() => pickLang(l)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") e.preventDefault(), pickLang(l);
+                  }}
+                >
                   {l}
                 </li>
               ))}
