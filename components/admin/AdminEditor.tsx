@@ -14,7 +14,9 @@ import {
   ICON_LABELS,
   LIFE_FALLBACK,
   SPEC,
+  TIMELINE_PHOTOS,
   YearSchema,
+  yearPhoto,
   type Category,
   type Item,
   type PhotoSpec,
@@ -767,7 +769,7 @@ function TimelineEditor({ list, onChange, storeReady }: { list: Year[]; onChange
           return (
             <li key={i} className={`${open === i ? "open" : ""}${Object.keys(err).length ? " invalid" : ""}`}>
               <div className="adm-item">
-                <span className="adm-item-thumb year">{y.photo ? <img src={y.photo} alt="" /> : <b>{y.year}</b>}</span>
+                <span className="adm-item-thumb year">{yearPhoto(y) ? <img src={yearPhoto(y)!.src} alt="" /> : <b>{y.year}</b>}</span>
                 <button type="button" className="adm-item-main" onClick={() => setOpen(open === i ? null : i)}>
                   <b>
                     {y.year} — {y.title || "Sarlavha yoʻq"}
@@ -793,7 +795,7 @@ function TimelineEditor({ list, onChange, storeReady }: { list: Year[]; onChange
                   <Field label="Matn" hint="Tavsiya: 1–2 gap, 200 belgigacha" error={err.text}>
                     <textarea rows={3} value={y.text} maxLength={400} onChange={(e) => upd(i, { ...y, text: e.target.value })} />
                   </Field>
-                  <PhotoField spec={SPEC.timeline} value={y.photo} disabled={!storeReady} name={`yil-${y.year}`} onChange={(v) => upd(i, { ...y, photo: v })} compact />
+                  <PhotoField spec={SPEC.timeline} value={y.photo} fallback={TIMELINE_PHOTOS[y.year]?.src} disabled={!storeReady} name={`yil-${y.year}`} onChange={(v) => upd(i, { ...y, photo: v })} compact />
                   <div className="adm-del">
                     <ConfirmDelete disabled={list.length <= 2} label="Yilni oʻchirish" onConfirm={() => (onChange(list.filter((_, j) => j !== i)), setOpen(null))} />
                   </div>

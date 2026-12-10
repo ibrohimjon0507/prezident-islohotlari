@@ -29,14 +29,19 @@ export function useAnchor() {
 export function Brand({ light }: { light?: boolean }) {
   return (
     <span className={`brand${light ? " light" : ""}`}>
-      <Image src={light ? "/brand/yp-white.png" : "/brand/yp-dark.png"} alt="Yoshlar parlamenti" width={863} height={573} className="brand-logo" priority={!light} />
-      <i className="brand-sep" aria-hidden="true" />
       <Rosette tone={light ? "gold" : "navy"} className="brand-ros" />
       <span className="brand-t">
         <b>ISLOHOTDAN</b>
         <b>NATIJAGA</b>
         <small>2016 · 2026</small>
       </span>
+      {/* Yoshlar parlamenti logosi faqat yuqoridagi menyuda, yozuvdan keyin */}
+      {!light && (
+        <>
+          <i className="brand-sep" aria-hidden="true" />
+          <Image src="/brand/yp-dark.png" alt="Yoshlar parlamenti" width={863} height={573} className="brand-logo" priority />
+        </>
+      )}
     </span>
   );
 }
