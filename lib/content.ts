@@ -44,8 +44,8 @@ export const SPEC = {
     note: "Bosh qismning oʻng tomonini egallaydi. Chap 20% qismi toʻq koʻk fonga silliq singib ketadi. Yuzni yuqori-oʻrta qismga joylang — pastki qismi keng ekranda kesilishi mumkin." },
   category: { label: "Boʻlim rasmi", size: [820, 1110], min: [540, 730], ratio: 0.74,
     note: "Kartochkaning oʻng qismida chiqadi, chap cheti oq rangga singib ketadi. Boʻlim sahifasida ham katta qilib koʻrsatiladi. Tik (portret) rasm." },
-  timeline: { label: "Yil rasmi", size: [1600, 1000], min: [1000, 625], ratio: 1.6,
-    note: "Solnomada tanlangan yil kartochkasida chiqadi. Rasm boʻlmasa, kartochka matnli koʻrinishda chiroyli turadi." },
+  timeline: { label: "Yil rasmi", size: [2400, 920], min: [1600, 615], ratio: 2.6,
+    note: "Solnoma kartasining butun foniga chiqadi, chap qismi matn uchun toʻq rangga singadi. Rasm yuklanmasa, shu yil uchun tayyor foto (Wikimedia Commons) koʻrsatiladi." },
   life: { label: "Video muqovasi", size: [1300, 600], min: [870, 400], ratio: 2.16,
     note: "Oʻrtasiga “play” tugmasi tushadi — markazda yuz boʻlmagani maʼqul." },
 } satisfies Record<string, PhotoSpec>;
@@ -185,17 +185,17 @@ export const DEFAULT_CONTENT: SiteContent = {
       items: [{ label: "Nodavlat oliy taʼlim muassasalari soni", from: "1", to: "97", unit: "ta", years: "2018/19 → 2025/26", note: "Manba: stat.uz" }] },
   ],
   timeline: [
-    { year: "2016", title: "Yangi davr boshlanishi", text: "Shavkat Mirziyoyev Oʻzbekiston Respublikasi Prezidenti etib saylandi. Xalq bilan ochiq muloqot siyosati boshlandi.", photo: "/photos/timeline-1.jpg" },
+    { year: "2016", title: "Yangi davr boshlanishi", text: "Shavkat Mirziyoyev Oʻzbekiston Respublikasi Prezidenti etib saylandi. Xalq bilan ochiq muloqot siyosati boshlandi.", photo: "" },
     { year: "2017", title: "Harakatlar strategiyasi", text: "2017–2021 yillarda Oʻzbekistonni rivojlantirishning beshta ustuvor yoʻnalishi boʻyicha Harakatlar strategiyasi qabul qilindi. Valyuta bozori erkinlashtirildi.", photo: "" },
     { year: "2018", title: "Ochiqlik va obodlik", text: "Turistlar uchun vizasiz va elektron viza tizimi kengaytirildi, «Obod qishloq» dasturi boshlandi.", photo: "" },
-    { year: "2019", title: "Yangi Saylov kodeksi", text: "Yangi Saylov kodeksi asosida Oliy Majlis saylovlari oʻtkazildi, «Obod mahalla» dasturi boshlandi.", photo: "/photos/timeline-2.jpg" },
+    { year: "2019", title: "Yangi Saylov kodeksi", text: "Yangi Saylov kodeksi asosida Oliy Majlis saylovlari oʻtkazildi, «Obod mahalla» dasturi boshlandi.", photo: "" },
     { year: "2020", title: "Yoshlar siyosati", text: "Yoshlar ishlari agentligi tashkil etildi, pandemiya sharoitida aholini qoʻllab-quvvatlash choralari koʻrildi.", photo: "" },
     { year: "2021", title: "Yashil makon", text: "«Yashil makon» umummilliy loyihasi boshlandi. Prezident saylovi boʻlib oʻtdi.", photo: "" },
     { year: "2022", title: "Taraqqiyot strategiyasi", text: "2022–2026 yillarga moʻljallangan Yangi Oʻzbekistonning taraqqiyot strategiyasi qabul qilindi.", photo: "" },
-    { year: "2023", title: "Yangi tahrirdagi Konstitutsiya", text: "Umumxalq referendumida Konstitutsiyaning yangi tahriri qabul qilindi, «Oʻzbekiston — 2030» strategiyasi tasdiqlandi.", photo: "/photos/timeline-3.jpg" },
+    { year: "2023", title: "Yangi tahrirdagi Konstitutsiya", text: "Umumxalq referendumida Konstitutsiyaning yangi tahriri qabul qilindi, «Oʻzbekiston — 2030» strategiyasi tasdiqlandi.", photo: "" },
     { year: "2024", title: "Aralash saylov tizimi", text: "Oliy Majlis Qonunchilik palatasiga saylovlar ilk bor aralash (majoritar-proporsional) saylov tizimi asosida oʻtkazildi.", photo: "" },
     { year: "2025", title: "Islohotlar davom etmoqda", text: "Taraqqiyot strategiyasi doirasidagi islohotlar izchil davom ettirildi.", photo: "" },
-    { year: "2026", title: "Islohotlarning 10 yilligi", text: "Oʻn yillik natijalar sarhisobi va har bir oila farovonligi uchun yangi bosqich.", photo: "/photos/timeline-4.jpg" },
+    { year: "2026", title: "Islohotlarning 10 yilligi", text: "Oʻn yillik natijalar sarhisobi va har bir oila farovonligi uchun yangi bosqich.", photo: "" },
   ],
   life: ["", "", ""],
   credit: { label: "Sayt yaratuvchisi", name: "Ibrohimjon", url: "" },
@@ -264,3 +264,28 @@ export function youtubeId(url: string) {
   const m = url.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/);
   return m ? m[1] : null;
 }
+
+/* ------------------------------------------------------------------ */
+/* Solnoma: rasm yuklanmagan yillar uchun standart fotolar             */
+/* (Wikimedia Commons, ochiq litsenziya — muallif kartada koʻrsatiladi) */
+/* ------------------------------------------------------------------ */
+export type YearPhoto = { src: string; credit?: string; page?: string };
+const commons = (file: string) => `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(file.replace(/ /g, "_"))}`;
+export const TIMELINE_PHOTOS: Record<string, YearPhoto> = {
+  "2016": { src: "/photos/timeline/2016.jpg", credit: "Davide Mauro, CC BY-SA 4.0", page: commons("Equestrian statue of Timur in Tashkent 04.jpg") },
+  "2017": { src: "/photos/timeline/2017.jpg", credit: "Adam Harangozó, CC BY-SA 4.0", page: commons("View from Hotel Uzbekistan in Tashkent 2.jpg") },
+  "2018": { src: "/photos/timeline/2018.jpg", credit: "Nassima Chahboun, CC BY-SA 4.0", page: commons("Registan ensemble.jpg") },
+  "2019": { src: "/photos/timeline/2019.jpg", credit: "Bobyrr, CC BY-SA 4.0", page: commons("Oliy Majlis parliament of Uzbekistan.JPG") },
+  "2020": { src: "/photos/timeline/2020.jpg", credit: "Shuvaev, CC BY 4.0", page: commons("Magic city, Navoiy Park, Tashkent 2026 02.jpg") },
+  "2021": { src: "/photos/timeline/2021.jpg", credit: "Humoyun Mehridinov, CC BY-SA 4.0", page: commons("Tashkent Botanical Garden (1).jpg") },
+  "2022": { src: "/photos/timeline/2022.jpg", credit: "Solijonovm1996, CC BY-SA 4.0", page: commons("TashkentCity.jpg") },
+  "2023": { src: "/photos/timeline/2023.jpg", credit: "Petar Milošević, CC BY-SA 4.0", page: commons("Mustaqillik Maydoni (Фонтан и Арка Езгулик, площадь Мустакиллик, Ташкент).jpg") },
+  "2024": { src: "/photos/timeline/2024.jpg", credit: "Davide Mauro, CC BY-SA 4.0", page: commons("Oliy Majlis 01.jpg") },
+  "2025": { src: "/photos/timeline/2025.jpg", credit: "Petar Milošević, CC BY-SA 4.0", page: commons("Ota Darvaza aka West Gates, Khiva (Ota Darvaza, Ата-дарваза).jpg") },
+  "2026": { src: "/photos/timeline/2026.jpg", credit: "Drksll, CC BY-SA 4.0", page: commons("Tashkent City at Night.jpg") },
+};
+/** Yil rasmi: admin yuklagani, boʻlmasa standart foto */
+/** Eski kichik (≈400 px) dizayn rasmlari — katta kartada xira chiqadi, shuning uchun ular oʻrniga yangi fotolar */
+const LEGACY = /^\/photos\/timeline-\d\.jpg$/;
+export const yearPhoto = (y: Year): YearPhoto | null =>
+  y.photo && !LEGACY.test(y.photo) ? { src: y.photo } : TIMELINE_PHOTOS[y.year] ?? null;

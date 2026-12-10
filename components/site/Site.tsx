@@ -11,6 +11,7 @@ import { countUp, useReveal } from "@/components/ui/useReveal";
 import { ArchFrame, Damask, HeroBand, HeroCorner, Rosette, TowerLeft, TowerRight } from "@/components/ornaments/Ornaments";
 import { ICON_MAP, IcGrant, IcKredit, IcXizmat, PROGRAM_ICONS } from "@/components/icons/Icons";
 import UzMap from "./UzMap";
+import Timeline from "./Timeline";
 import { Footer, Header, useAnchor } from "./Chrome";
 import { UZ_REGIONS } from "@/lib/uzmap";
 import { coverLines, heroPhoto, lifePhoto, parseNum, youtubeId, type SiteContent } from "@/lib/content";
@@ -74,14 +75,9 @@ export default function Site({ c }: { c: SiteContent }) {
   const [region, setRegion] = useState<string | null>(null);
   const [selOpen, setSelOpen] = useState(false);
   const [year, setYear] = useState(2016);
-  const [tl, setTl] = useState(-1);
-  const tlTimer = useRef<ReturnType<typeof setInterval> | null>(null);
-  const railRef = useRef<HTMLOListElement>(null);
-  const years = c.timeline;
 
   useReveal(root, (el) => {
     el.querySelectorAll<HTMLElement>("[data-count]").forEach((n) => countUp(n, Number(n.dataset.count), Number(n.dataset.dec || 0)));
-    if (el.classList.contains("tl-wrap")) startTl(0);
   });
 
   useEffect(() => {
@@ -98,25 +94,11 @@ export default function Site({ c }: { c: SiteContent }) {
     return () => {
       document.removeEventListener("click", close);
       clearInterval(yt);
-      if (tlTimer.current) clearInterval(tlTimer.current);
     };
   }, []);
 
-  /* Tanlangan yil tugmasini koʻrinadigan joyga surish (telefonda) */
-  useEffect(() => {
-    const r = railRef.current, b = r?.children[tl] as HTMLElement | undefined;
-    if (r && b && r.scrollWidth > r.clientWidth) r.scrollTo({ left: b.offsetLeft - r.clientWidth / 2 + b.offsetWidth / 2, behavior: "smooth" });
-  }, [tl]);
-
-  function startTl(i: number, auto = true) {
-    setTl(i);
-    if (tlTimer.current) clearInterval(tlTimer.current);
-    if (auto) tlTimer.current = setInterval(() => setTl((v) => (v + 1) % years.length), 5000);
-  }
-
   const tag = (s: string) => `<p class="m-tag">${esc(s)}</p>`;
   const regionName = region ? UZ_REGIONS.find((r) => r.id === region)?.name : null;
-  const cur = tl >= 0 ? years[tl] : years[0];
   const showPhoto = c.hero.showPhoto;
 
   return (
@@ -275,46 +257,7 @@ export default function Site({ c }: { c: SiteContent }) {
           <TowerRight className="tw tw-r" />
           <div className="wrap">
             <SecHead title="10 yil solnomasi" sub="Muhim voqealar, yangi imkoniyatlar, real oʻzgarishlar" light />
-            <div className="tl-wrap rv">
-              <div className="tl-rail-box">
-                <div className="tl-line">
-                  <i style={{ width: tl <= 0 ? 0 : `${(tl / (years.length - 1)) * 100}%` }} />
-                </div>
-                <ol className="tl-rail" ref={railRef} style={{ ["--n" as string]: years.length }}>
-                  {years.map((y, i) => (
-                    <li key={y.year} className={`${i === tl ? "on" : ""}${i <= tl ? " past" : ""}`}>
-                      <button type="button" onClick={() => startTl(i, false)} aria-label={`${y.year} — ${y.title}`} aria-current={i === tl}>
-                        <span className="tl-dot" />
-                        <b>{y.year}</b>
-                      </button>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-              <article className={`tl-card${cur.photo ? "" : " text-only"}`} key={cur.year}>
-                {cur.photo && (
-                  <div className="tl-card-ph">
-                    <Image src={cur.photo} alt="" fill sizes="(max-width: 1100px) 100vw, 45vw" quality={90} />
-                  </div>
-                )}
-                <div className="tl-card-bd">
-                  <span className="tl-card-y">{cur.year}</span>
-                  <h3>{cur.title}</h3>
-                  {cur.text && <p>{cur.text}</p>}
-                  <div className="tl-nav">
-                    <button type="button" aria-label="Oldingi yil" onClick={() => startTl((Math.max(tl, 0) - 1 + years.length) % years.length, false)}>
-                      <Chev />
-                    </button>
-                    <span>
-                      {Math.max(tl, 0) + 1} / {years.length}
-                    </span>
-                    <button type="button" aria-label="Keyingi yil" onClick={() => startTl((Math.max(tl, 0) + 1) % years.length, false)}>
-                      <Chev />
-                    </button>
-                  </div>
-                </div>
-              </article>
-            </div>
+            <Timeline years={c.timeline} />
           </div>
         </section>
 

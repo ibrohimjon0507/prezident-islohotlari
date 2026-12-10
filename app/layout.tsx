@@ -31,7 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preload" href="/fonts/noto-serif-latin-wdth-normal.woff2" as="font" type="font/woff2" crossOrigin="" />
         {/* JavaScript oʻchiq boʻlsa ham sahifa koʻrinsin: yuklanish ekrani va paydo boʻlish animatsiyasi oʻchiriladi */}
         <noscript>
-          <style>{`#pre{display:none}.rv{opacity:1!important;transform:none!important}`}</style>
+          <style>{`#pre{display:none}.rv,.tl-wrap{opacity:1!important;transform:none!important}`}</style>
         </noscript>
       </head>
       <body>

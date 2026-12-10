@@ -30,7 +30,7 @@ oxirgi 30 tasi “Saqlash tarixi”da, istalganini tiklash mumkin.
 |---|---|---|
 | Bosh qism (Prezident va Registon) | 2000 × 1650 px | 1300 × 1070 px |
 | “Avval va hozir” kartochkalari (3 ta) | 820 × 1110 px (tik) | 540 × 730 px |
-| “10 yil solnomasi” (4 ta) | 1200 × 740 px | 800 × 494 px |
+| “10 yil solnomasi” (11 yil) | 2400 × 920 px | 1600 × 615 px |
 | “Islohotlar inson hayotida” (3 ta) | 1300 × 600 px | 870 × 400 px |
 
 ### Muhit oʻzgaruvchilari
