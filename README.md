@@ -16,7 +16,9 @@ npm run dev        # http://localhost:3000
 Boʻlimlar: Bosh qism (Prezident suratini yoqish/oʻchirish va almashtirish), Prezident soʻzi,
 Natijalar boʻlimlari (har biri alohida sahifa `/natijalar/<manzil>`, ichida koʻrsatkichlar roʻyxati),
 10 yil solnomasi (2016–2026, har bir yil uchun sarlavha, matn, rasm), video muqovalari,
-sayt yaratuvchisi va saqlash tarixi.
+“Inson hayotida” videolari (YouTube havolasi sayt ichida ochiladi), “Siz uchun imkoniyatlar” havolalari,
+Prezident asarlari, ijtimoiy tarmoqlar, “Aloqa” formasi va Telegram bot holati (chat ID ni topish, sinov xabari),
+bosh qism iqtibosi, 7 milliy dastur matnlari, sayt yaratuvchisi va saqlash tarixi.
 
 
 Saytdagi 11 ta fotoni (bosh qism, “Avval va hozir”, solnoma, videolar muqovasi) almashtirish.
@@ -38,6 +40,9 @@ oxirgi 30 tasi “Saqlash tarixi”da, istalganini tiklash mumkin.
 | `ADMIN_PASSWORD` | Admin paneliga kirish paroli |
 | `SESSION_SECRET` | Sessiya cookie imzosi (uzun tasodifiy satr) |
 | `BLOB_READ_WRITE_TOKEN` | Vercel Blob ombori — Storage → Blob yaratib loyihaga ulaganda avtomatik qoʻshiladi |
+| `TELEGRAM_BOT_TOKEN` | “Aloqa” formasi xabarlari keladigan bot tokeni (@BotFather) |
+| `TELEGRAM_CHAT_ID` | Xabarlar tushadigan chat ID — admin paneldagi “Aloqa va Telegram” boʻlimida topiladi |
+| `NEXT_PUBLIC_SITE_URL` | Ixtiyoriy: oʻz domeningiz (sitemap, canonical, Open Graph uchun) |
 
 Ombor ulanmagan boʻlsa sayt `public/photos/` dagi standart rasmlar bilan ishlaydi.
 
@@ -68,4 +73,5 @@ public/
 
 ## Matnlarni oʻzgartirish
 
-Dastur tavsiflari, raqamlar, solnoma, kitoblar — `lib/data.ts`.
+Deyarli barcha matnlar admin paneldan oʻzgaradi. Standart qiymatlar — `lib/content.ts` (`DEFAULT_CONTENT`),
+menyu — `lib/data.ts`.

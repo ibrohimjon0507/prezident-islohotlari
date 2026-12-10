@@ -98,9 +98,23 @@ export const YearSchema = z.object({
   photo: asset,
 });
 
+export const ProgramSchema = z.object({ title: req(40, "Dastur nomi"), text: opt(500) });
+export const LifeCardSchema = z.object({ title: req(40, "Sarlavha"), text: opt(120), video: link });
+export const OppSchema = z.object({ title: req(40, "Sarlavha"), text: opt(120), url: link });
+export const BookSchema = z.object({ title: req(80, "Kitob nomi"), text: opt(500), url: link });
+
 export const ContentSchema = z.object({
   version: z.literal(2),
   hero: z.object({ showPhoto: z.boolean(), photo: asset }),
+  /** Bosh qismdagi kichik iqtibos */
+  heroQuote: z.object({ text: req(200, "Iqtibos"), author: req(60, "Muallif"), source: opt(60) }),
+  programs: z.array(ProgramSchema).length(7),
+  lifeCards: z.array(LifeCardSchema).length(3),
+  opportunities: z.array(OppSchema).length(3),
+  books: z.array(BookSchema).length(3),
+  booksUrl: link,
+  social: z.object({ telegram: link, facebook: link, instagram: link, youtube: link }),
+  contact: z.object({ enabled: z.boolean(), text: opt(200) }),
   quote: z.object({ text: req(300, "Iqtibos"), author: req(60, "Muallif"), source: opt(60) }),
   categories: z.array(CategorySchema).min(1, "Kamida bitta boʻlim boʻlsin").max(12),
   timeline: z.array(YearSchema).min(2).max(15),
@@ -112,6 +126,10 @@ export type SiteContent = z.infer<typeof ContentSchema>;
 export type Category = z.infer<typeof CategorySchema>;
 export type Item = z.infer<typeof ItemSchema>;
 export type Year = z.infer<typeof YearSchema>;
+export type Program = z.infer<typeof ProgramSchema>;
+export type LifeCard = z.infer<typeof LifeCardSchema>;
+export type Opp = z.infer<typeof OppSchema>;
+export type Book = z.infer<typeof BookSchema>;
 
 /* ------------------------------------------------------------------ */
 /* Standart kontent                                                    */
@@ -119,6 +137,34 @@ export type Year = z.infer<typeof YearSchema>;
 export const DEFAULT_CONTENT: SiteContent = {
   version: 2,
   hero: { showPhoto: true, photo: "" },
+  heroQuote: { text: "Xalq bizdan rozi boʻlsa, Yaratgan ham bizdan rozi boʻladi.", author: "Shavkat Mirziyoyev", source: "prezident.uz" },
+  programs: [
+    { title: "Bilim va malaka", text: "Taʼlim tizimini isloh qilish, maktabdan oliy taʼlimgacha sifatni oshirish, kasb-hunar va malaka tizimini rivojlantirish." },
+    { title: "Salomatlik", text: "Sogʻliqni saqlash tizimini modernizatsiya qilish, birlamchi tibbiyotni kuchaytirish va sogʻlom turmush tarzini qoʻllab-quvvatlash." },
+    { title: "Iqtisodiyot", text: "Investitsiya muhitini yaxshilash, tadbirkorlikni qoʻllab-quvvatlash, eksport va ishlab chiqarishni kengaytirish." },
+    { title: "Suv va tabiat", text: "Suv resurslaridan oqilona foydalanish, “Yashil makon” tashabbusi va atrof-muhitni muhofaza qilish." },
+    { title: "Adolat", text: "Sud-huquq tizimini isloh qilish, qonun ustuvorligi va inson huquqlari kafolatlarini mustahkamlash." },
+    { title: "Mahalla", text: "Mahallani jamiyatning tayanch boʻgʻiniga aylantirish, “mahallabay” ishlash tizimi va aholi bilan muloqot." },
+    { title: "Tinchlik va doʻstlik", text: "Ochiq, pragmatik va faol tashqi siyosat, millatlararo totuvlik va yaxshi qoʻshnichilik." },
+  ],
+  lifeCards: [
+    { title: "Taʼlim", text: "Yangi bilimlar – yangi imkoniyatlar", video: "" },
+    { title: "Tadbirkorlik", text: "Gʻoyadan – real natijalar sari", video: "" },
+    { title: "Tibbiyot", text: "Sogʻlom avlod – baxtli hayot", video: "" },
+  ],
+  opportunities: [
+    { title: "Grantlar", text: "Taʼlim olish uchun yangi imkoniyatlar", url: "" },
+    { title: "Taʼlim krediti", text: "Bilimga investitsiya – yorqin kelajakka", url: "" },
+    { title: "Davlat xizmatlari", text: "Qulay, shaffof va zamonaviy xizmatlar", url: "https://my.gov.uz" },
+  ],
+  books: [
+    { title: "Yangi Oʻzbekiston strategiyasi", text: "Kitobda Yangi Oʻzbekistonni barpo etishning asosiy yoʻnalishlari, islohotlarning gʻoyaviy asoslari va maqsadlari bayon etilgan.", url: "" },
+    { title: "Yangi Oʻzbekiston taraqqiyot strategiyasi", text: "Kitob mamlakat taraqqiyotining strategik yoʻnalishlari, ustuvor vazifalari va amalga oshirilayotgan dasturlarga bagʻishlangan.", url: "" },
+    { title: "Milliy tiklanishdan — milliy yuksalish sari", text: "Asarda milliy tiklanish jarayonidan milliy yuksalish bosqichiga oʻtish gʻoyasi va uning amaliy yoʻnalishlari yoritilgan.", url: "" },
+  ],
+  booksUrl: "",
+  social: { telegram: "", facebook: "", instagram: "", youtube: "" },
+  contact: { enabled: true, text: "Taklif va murojaatlaringizni yuboring." },
   quote: {
     text: "Xalq davlat organlariga emas, davlat organlari xalqimizga xizmat qilishi kerak.",
     author: "Shavkat Mirziyoyev",
@@ -177,6 +223,9 @@ export function migrate(raw: unknown): SiteContent {
       ...r,
       hero: { ...DEFAULT_CONTENT.hero, ...((r.hero as object) ?? {}) },
       quote: { ...DEFAULT_CONTENT.quote, ...((r.quote as object) ?? {}) },
+      heroQuote: { ...DEFAULT_CONTENT.heroQuote, ...((r.heroQuote as object) ?? {}) },
+      social: { ...DEFAULT_CONTENT.social, ...((r.social as object) ?? {}) },
+      contact: { ...DEFAULT_CONTENT.contact, ...((r.contact as object) ?? {}) },
       credit: { ...DEFAULT_CONTENT.credit, ...((r.credit as object) ?? {}) },
     };
     const p = ContentSchema.safeParse(merged);
@@ -197,4 +246,21 @@ export function migrate(raw: unknown): SiteContent {
   });
   const p = ContentSchema.safeParse(c);
   return p.success ? p.data : DEFAULT_CONTENT;
+}
+
+/** Kitob muqovasi uchun nomni qatorlarga boʻlish: "Yangi Oʻzbekiston strategiyasi" → ["YANGI", "OʻZBEKISTON", "STRATEGIYASI"] */
+export function coverLines(title: string, max = 16) {
+  const out: string[] = [];
+  for (const w of title.toUpperCase().split(/\s+/).filter(Boolean)) {
+    const last = out[out.length - 1];
+    if (last && (last + " " + w).length <= max) out[out.length - 1] = last + " " + w;
+    else out.push(w);
+  }
+  return out.slice(0, 5);
+}
+
+/** YouTube havolasidan video ID: watch?v=, youtu.be/, shorts/, embed/ */
+export function youtubeId(url: string) {
+  const m = url.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/);
+  return m ? m[1] : null;
 }

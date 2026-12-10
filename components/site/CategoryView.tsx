@@ -18,7 +18,7 @@ export default function CategoryView({ c, k }: { c: SiteContent; k: Category }) 
 
   return (
     <div className="site" ref={root}>
-      <Header />
+      <Header c={c} />
       <main>
         <section className={`cat-hero${k.photo ? "" : " no-photo"}`}>
           <Damask className="cat-dm" />
@@ -139,7 +139,7 @@ export default function CategoryView({ c, k }: { c: SiteContent; k: Category }) 
           </section>
         )}
       </main>
-      <Footer credit={c.credit} />
+      <Footer c={c} />
     </div>
   );
 }

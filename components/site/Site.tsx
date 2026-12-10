@@ -12,9 +12,8 @@ import { ArchFrame, Damask, HeroBand, HeroCorner, Rosette, TowerLeft, TowerRight
 import { ICON_MAP, IcGrant, IcKredit, IcXizmat, PROGRAM_ICONS } from "@/components/icons/Icons";
 import UzMap from "./UzMap";
 import { Footer, Header, useAnchor } from "./Chrome";
-import { BOOKS, LIFE, OPPORTUNITIES, PROGRAMS } from "@/lib/data";
 import { UZ_REGIONS } from "@/lib/uzmap";
-import { heroPhoto, lifePhoto, parseNum, type SiteContent } from "@/lib/content";
+import { coverLines, heroPhoto, lifePhoto, parseNum, youtubeId, type SiteContent } from "@/lib/content";
 import { esc } from "@/lib/site";
 
 export const Arrow = () => (
@@ -50,6 +49,20 @@ export function Num({ v }: { v: string }) {
       {dec ? n.toFixed(dec).replace(".", ",") : String(Math.round(n))}
     </span>
   );
+}
+
+/** Tashqi havola boʻlsa yangi oynada ochiladi */
+export const ext = (url: string) => (/^https?:\/\//.test(url) ? { target: "_blank", rel: "noopener noreferrer" } : {});
+
+/** “Inson hayotida” kartochkasi uchun modal: YouTube boʻlsa — oʻrnatilgan video, boshqa havola — tugma, boʻlmasa — muqova */
+function videoModal(l: SiteContent["lifeCards"][number], photo: string) {
+  const yt = l.video ? youtubeId(l.video) : null;
+  const media = yt
+    ? `<div class="m-vid"><iframe src="https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0" title="${esc(l.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>`
+    : `<div class="m-vid"><img src="${esc(photo)}" alt="${esc(l.title)}"><span class="play"><svg viewBox="0 0 20 20"><path d="M5 3v14l12-7z" fill="currentColor"/></svg></span></div>`;
+  const link = !yt && l.video ? `<p><a class="btn btn-teal" href="${esc(l.video)}" target="_blank" rel="noopener noreferrer">Videoni koʻrish</a></p>` : "";
+  const soon = !l.video ? `<p class="m-soon">Video tez orada joylanadi.</p>` : "";
+  return `${media}<h3>${esc(l.title)}</h3>${l.text ? `<p>${esc(l.text)}</p>` : ""}${link}${soon}`;
 }
 
 const sorted = [...UZ_REGIONS].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
@@ -108,7 +121,7 @@ export default function Site({ c }: { c: SiteContent }) {
 
   return (
     <div className="site" ref={root}>
-      <Header />
+      <Header c={c} />
 
       <main id="top">
         {/* ================= BOSH QISM ================= */}
@@ -143,14 +156,10 @@ export default function Site({ c }: { c: SiteContent }) {
             <p className="lead">Oʻzgarishlar, insonlar va aniq natijalar.</p>
             <figure className="quote">
               <span className="qm" aria-hidden="true">“</span>
-              <blockquote>
-                Xalq bizdan rozi boʻlsa,
-                <br />
-                Yaratgan ham bizdan rozi boʻladi.
-              </blockquote>
+              <blockquote>{c.heroQuote.text}</blockquote>
               <figcaption>
-                Shavkat Mirziyoyev
-                <small>prezident.uz</small>
+                {c.heroQuote.author}
+                {c.heroQuote.source && <small>{c.heroQuote.source}</small>}
               </figcaption>
             </figure>
             <div className="hero-btns">
@@ -167,17 +176,17 @@ export default function Site({ c }: { c: SiteContent }) {
         {/* ================= 7 MILLIY DASTUR ================= */}
         <section className="programs cream" id="dasturlar">
           <div className="wrap">
-            <SecHead title="7 milliy dastur" sub="Yangi Oʻzbekiston taraqqiyotining mustahkam poydevori" />
+            <SecHead title={`${c.programs.length} milliy dastur`} sub="Yangi Oʻzbekiston taraqqiyotining mustahkam poydevori" />
             <div className="pgrid">
-              {PROGRAMS.map((p, i) => {
+              {c.programs.map((p, i) => {
                 const Icon = PROGRAM_ICONS[i];
                 return (
                   <button
-                    key={p.title}
+                    key={i}
                     type="button"
                     className="pg rv"
                     style={{ transitionDelay: `${i * 0.08}s` }}
-                    onClick={() => openModal(`${tag(`${i + 1}-MILLIY DASTUR`)}<h3>${esc(p.title)}</h3><p>${esc(p.text)}</p>`)}
+                    onClick={() => openModal(`${tag(`${i + 1}-MILLIY DASTUR`)}<h3>${esc(p.title)}</h3>${p.text ? `<p>${esc(p.text)}</p>` : ""}`)}
                   >
                     <span className="pg-frame">
                       <ArchFrame className="arch" />
@@ -366,17 +375,13 @@ export default function Site({ c }: { c: SiteContent }) {
           <div className="wrap">
             <SecHead title="Islohotlar inson hayotida" />
             <div className="lgrid">
-              {LIFE.map((l, i) => (
+              {c.lifeCards.map((l, i) => (
                 <button
-                  key={l.title}
+                  key={i}
                   type="button"
                   className="card lc rv"
                   style={{ transitionDelay: `${i * 0.1}s` }}
-                  onClick={() =>
-                    openModal(
-                      `<div class="m-vid"><img src="${esc(lifePhoto(c, i))}" alt="${esc(l.title)}"><span class="play"><svg viewBox="0 0 20 20"><path d="M5 3v14l12-7z" fill="currentColor"/></svg></span></div><h3>${esc(l.title)}</h3><p>${esc(l.text)}. Islohotlar inson hayotida — real hikoyalar.</p>`,
-                    )
-                  }
+                  onClick={() => openModal(videoModal(l, lifePhoto(c, i)))}
                 >
                   <span className="lc-ph">
                     <Image src={lifePhoto(c, i)} alt="" fill sizes="(max-width: 1100px) 100vw, 30vw" quality={90} />
@@ -404,10 +409,17 @@ export default function Site({ c }: { c: SiteContent }) {
           <div className="wrap">
             <SecHead title="Siz uchun imkoniyatlar" />
             <div className="ogrid">
-              {OPPORTUNITIES.map((o, i) => {
+              {c.opportunities.map((o, i) => {
                 const Icon = [IcGrant, IcKredit, IcXizmat][i];
                 return (
-                  <a key={o.title} href="#" className="card oc rv" style={{ transitionDelay: `${i * 0.1}s` }} onClick={(e) => (e.preventDefault(), toast(`${o.title} boʻlimi ochilmoqda…`))}>
+                  <a
+                    key={i}
+                    href={o.url || "#"}
+                    {...ext(o.url)}
+                    className="card oc rv"
+                    style={{ transitionDelay: `${i * 0.1}s` }}
+                    onClick={o.url ? undefined : (e) => (e.preventDefault(), toast(`“${o.title}” boʻlimi tez orada qoʻshiladi`))}
+                  >
                     <Icon className="oc-ic" />
                     <span>
                       <b>{o.title}</b>
@@ -425,26 +437,30 @@ export default function Site({ c }: { c: SiteContent }) {
         <section className="books plain" id="asarlar">
           <div className="wrap">
             <SecHead title="Prezident asarlari" sub="Shavkat Mirziyoyevning kitoblari" />
-            <a href="#" className="all" onClick={(e) => (e.preventDefault(), toast("Barcha asarlar roʻyxati"))}>
-              Barcha asarlar <Arrow />
-            </a>
+            {c.booksUrl && (
+              <a href={c.booksUrl} {...ext(c.booksUrl)} className="all">
+                Barcha asarlar <Arrow />
+              </a>
+            )}
             <div className="bgrid">
-              {BOOKS.map((b, i) => {
-                const open = () => openModal(`${tag("SHAVKAT MIRZIYOYEV")}<h3>${esc(b.title)}</h3><p>${esc(b.text)}</p>`);
+              {c.books.map((b, i) => {
+                const tone = `b${(i % 3) + 1}`;
+                const more = b.url ? `<p><a class="btn btn-teal" href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">Kitobni oʻqish</a></p>` : "";
+                const open = () => openModal(`${tag("SHAVKAT MIRZIYOYEV")}<h3>${esc(b.title)}</h3>${b.text ? `<p>${esc(b.text)}</p>` : ""}${more}`);
                 return (
-                  <div key={b.title} className="bk rv" style={{ transitionDelay: `${i * 0.1}s` }}>
-                    <button type="button" className={`book ${b.tone}`} onClick={open} aria-label={b.title}>
+                  <div key={i} className="bk rv" style={{ transitionDelay: `${i * 0.1}s` }}>
+                    <button type="button" className={`book ${tone}`} onClick={open} aria-label={b.title}>
                       <span className="spine" />
                       <span className="cover">
-                        {b.tone === "b3" && <span className="frame" />}
+                        {tone === "b3" && <span className="frame" />}
                         <span className="au">
                           SHAVKAT
                           <br />
                           MIRZIYOYEV
                         </span>
                         <span className="ti">
-                          {b.cover.map((l) => (
-                            <span key={l}>{l}</span>
+                          {coverLines(b.title).map((l, j) => (
+                            <span key={j}>{l}</span>
                           ))}
                         </span>
                       </span>
@@ -462,7 +478,7 @@ export default function Site({ c }: { c: SiteContent }) {
         </section>
       </main>
 
-      <Footer credit={c.credit} />
+      <Footer c={c} />
     </div>
   );
 }
