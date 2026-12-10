@@ -218,3 +218,16 @@
 .ph-none{display:grid;place-items:center;height:100%;font-size:12px;color:var(--muted)}
 .ph-grid{grid-template-columns:repeat(auto-fill,minmax(520px,1fr))!important}
 @media (max-width:860px){.adm-grid4,.adm-grid-it{grid-template-columns:repeat(2,minmax(0,1fr))}.adm-itemrow{grid-template-columns:1fr}.adm-itemrow .n{display:none}.adm-itemrow .a{flex-direction:row;margin-top:0}.ph-grid{grid-template-columns:1fr!important}}
+
+/* Kartochkalar roʻyxati (dasturlar, imkoniyatlar, kitoblar) */
+.adm-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.adm-card{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg-card,transparent)}
+.adm-card-fields{display:grid;gap:12px}
+/* Telegram holati */
+.adm-tg{list-style:none;margin:8px 0 12px;padding:0;display:grid;gap:6px;font-size:14px}
+.adm-tg li{padding:9px 12px;border-radius:9px;border:1px solid var(--line)}
+.adm-tg li.ok{border-color:color-mix(in srgb,#1e8e3e 40%,transparent);background:color-mix(in srgb,#1e8e3e 8%,transparent)}
+.adm-tg li.bad{border-color:color-mix(in srgb,#c0392b 35%,transparent);background:color-mix(in srgb,#c0392b 7%,transparent)}
+.adm-tg-chats{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+.adm-tg-chats th,.adm-tg-chats td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+.adm-steps{list-style:decimal;margin:8px 0 10px;padding-left:22px;display:grid;gap:8px;font-size:14px;line-height:1.55}

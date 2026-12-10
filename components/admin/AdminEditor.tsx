@@ -2,10 +2,14 @@
 
 import { upload } from "@vercel/blob/client";
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
-import { logoutAction, restoreAction, saveAction } from "@/app/admin/actions";
+import { logoutAction, restoreAction, saveAction, tgChatsAction, tgStatusAction, tgTestAction, type TgStatus } from "@/app/admin/actions";
 import {
+  BookSchema,
   CategorySchema,
   ContentSchema,
+  LifeCardSchema,
+  OppSchema,
+  ProgramSchema,
   ICONS,
   ICON_LABELS,
   LIFE_FALLBACK,
@@ -152,13 +156,18 @@ function PhotoField({ spec, value, fallback, onChange, disabled, name, compact }
 }
 
 /* ---------------- Asosiy muharrir ---------------- */
-type Tab = "hero" | "quote" | "categories" | "timeline" | "photos" | "credit" | "history";
+type Tab = "hero" | "programs" | "quote" | "categories" | "timeline" | "photos" | "opps" | "books" | "social" | "contact" | "credit" | "history";
 const TABS: { id: Tab; label: string }[] = [
   { id: "hero", label: "Bosh qism" },
+  { id: "programs", label: "7 milliy dastur" },
   { id: "quote", label: "Prezident soʻzi" },
   { id: "categories", label: "Natijalar boʻlimlari" },
   { id: "timeline", label: "10 yil solnomasi" },
-  { id: "photos", label: "Video muqovalari" },
+  { id: "photos", label: "Inson hayotida (video)" },
+  { id: "opps", label: "Siz uchun imkoniyatlar" },
+  { id: "books", label: "Prezident asarlari" },
+  { id: "social", label: "Ijtimoiy tarmoqlar" },
+  { id: "contact", label: "Aloqa va Telegram" },
   { id: "credit", label: "Sayt yaratuvchisi" },
   { id: "history", label: "Saqlash tarixi" },
 ];
@@ -277,6 +286,19 @@ export default function AdminEditor({ initial, versions, storeReady }: { initial
                   <PhotoField spec={SPEC.hero} value={c.hero.photo} fallback={SPEC.hero.fallback} disabled={!storeReady} name="hero" onChange={(v) => set("hero", { ...c.hero, photo: v })} />
                 </>
               )}
+              <h3>Bosh qismdagi iqtibos</h3>
+              <p className="adm-hint">Sarlavha ostidagi kichik iqtibos (“Xalq bizdan rozi boʻlsa…”).</p>
+              <Field label="Iqtibos matni" error={issuesOf(ContentSchema.shape.heroQuote, c.heroQuote).text}>
+                <textarea rows={2} value={c.heroQuote.text} maxLength={200} onChange={(e) => set("heroQuote", { ...c.heroQuote, text: e.target.value })} />
+              </Field>
+              <div className="adm-grid2" style={{ marginTop: 14 }}>
+                <Field label="Muallif" error={issuesOf(ContentSchema.shape.heroQuote, c.heroQuote).author}>
+                  <input value={c.heroQuote.author} maxLength={60} onChange={(e) => set("heroQuote", { ...c.heroQuote, author: e.target.value })} />
+                </Field>
+                <Field label="Manba (ixtiyoriy)">
+                  <input value={c.heroQuote.source} maxLength={60} onChange={(e) => set("heroQuote", { ...c.heroQuote, source: e.target.value })} />
+                </Field>
+              </div>
             </div>
           )}
 
@@ -288,12 +310,22 @@ export default function AdminEditor({ initial, versions, storeReady }: { initial
 
           {tab === "photos" && (
             <div className="adm-panel">
-              <h2>“Islohotlar inson hayotida” — video muqovalari</h2>
-              <p className="adm-sub">Uchta video kartochkasining rasmlari.</p>
+              <h2>“Islohotlar inson hayotida” — videolar</h2>
+              <p className="adm-sub">Uchta video kartochkasi: sarlavha, qisqa matn, video havolasi va muqova rasmi. YouTube havolasi qoʻyilsa, video sayt ichida ochiladi; boshqa havola (Telegram, Instagram) — tugma boʻlib chiqadi.</p>
               <div className="ph-grid">
-                {["Taʼlim", "Tadbirkorlik", "Tibbiyot"].map((t, i) => (
-                  <div key={t}>
-                    <h3 className="ph-sec-t">{t}</h3>
+                {c.lifeCards.map((l, i) => (
+                  <div key={i}>
+                    <h3 className="ph-sec-t">{l.title || `${i + 1}-video`}</h3>
+                    <CardFields
+                      value={l}
+                      schema={LifeCardSchema}
+                      fields={[
+                        { k: "title", label: "Sarlavha", max: 40 },
+                        { k: "text", label: "Qisqa matn", max: 120 },
+                        { k: "video", label: "Video havolasi", hint: "https://youtu.be/... yoki https://t.me/...", placeholder: "https://www.youtube.com/watch?v=..." },
+                      ]}
+                      onChange={(v) => set("lifeCards", c.lifeCards.map((x, j) => (j === i ? v : x)))}
+                    />
                     <PhotoField
                       spec={SPEC.life}
                       value={c.life[i]}
@@ -307,6 +339,105 @@ export default function AdminEditor({ initial, versions, storeReady }: { initial
               </div>
             </div>
           )}
+
+          {tab === "programs" && (
+            <div className="adm-panel">
+              <h2>7 milliy dastur</h2>
+              <p className="adm-sub">Bosh sahifadagi yettita dastur kartochkasi. Bosilganda nomi va matni oynada chiqadi. Ikonkalar tartib boʻyicha: kitob, yurak, grafik, barg, tarozi, mahalla, kabutar.</p>
+              <div className="adm-cards">
+                {c.programs.map((p, i) => (
+                  <div key={i} className="adm-card">
+                    <h3 className="ph-sec-t">
+                      {i + 1}. {p.title || "Dastur"}
+                    </h3>
+                    <CardFields
+                      value={p}
+                      schema={ProgramSchema}
+                      fields={[
+                        { k: "title", label: "Dastur nomi", max: 40 },
+                        { k: "text", label: "Tavsif", max: 500, area: true },
+                      ]}
+                      onChange={(v) => set("programs", c.programs.map((x, j) => (j === i ? v : x)))}
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {tab === "opps" && (
+            <div className="adm-panel">
+              <h2>Siz uchun imkoniyatlar</h2>
+              <p className="adm-sub">Uchta kartochka. Havola qoʻyilsa, bosilganda oʻsha sahifa yangi oynada ochiladi; boʻsh boʻlsa — “tez orada” xabari chiqadi.</p>
+              <div className="adm-cards">
+                {c.opportunities.map((o, i) => (
+                  <div key={i} className="adm-card">
+                    <h3 className="ph-sec-t">{o.title || `${i + 1}-kartochka`}</h3>
+                    <CardFields
+                      value={o}
+                      schema={OppSchema}
+                      fields={[
+                        { k: "title", label: "Sarlavha", max: 40 },
+                        { k: "text", label: "Qisqa matn", max: 120 },
+                        { k: "url", label: "Havola", placeholder: "https://my.gov.uz/..." },
+                      ]}
+                      onChange={(v) => set("opportunities", c.opportunities.map((x, j) => (j === i ? v : x)))}
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {tab === "books" && (
+            <div className="adm-panel">
+              <h2>Prezident asarlari</h2>
+              <p className="adm-sub">Uchta kitob. Muqovadagi yozuv nomdan avtomatik yasaladi. Havola qoʻyilsa, “Kitob haqida” oynasida “Kitobni oʻqish” tugmasi chiqadi.</p>
+              <Field label="“Barcha asarlar” havolasi" hint="Boʻsh boʻlsa, tugma chiqmaydi" error={issuesOf(ContentSchema.pick({ booksUrl: true }), { booksUrl: c.booksUrl }).booksUrl}>
+                <input value={c.booksUrl} onChange={(e) => set("booksUrl", e.target.value)} placeholder="https://..." />
+              </Field>
+              <div className="adm-cards" style={{ marginTop: 14 }}>
+                {c.books.map((b, i) => (
+                  <div key={i} className="adm-card">
+                    <h3 className="ph-sec-t">{b.title || `${i + 1}-kitob`}</h3>
+                    <CardFields
+                      value={b}
+                      schema={BookSchema}
+                      fields={[
+                        { k: "title", label: "Kitob nomi", max: 80 },
+                        { k: "text", label: "Kitob haqida", max: 500, area: true },
+                        { k: "url", label: "Havola (ixtiyoriy)", placeholder: "https://..." },
+                      ]}
+                      onChange={(v) => set("books", c.books.map((x, j) => (j === i ? v : x)))}
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {tab === "social" && (
+            <div className="adm-panel narrow">
+              <h2>Ijtimoiy tarmoqlar</h2>
+              <p className="adm-sub">Pastki qismdagi ikonkalar. Faqat havolasi toʻldirilganlari chiqadi.</p>
+              <div className="adm-grid2">
+                {(
+                  [
+                    ["telegram", "Telegram", "https://t.me/..."],
+                    ["facebook", "Facebook", "https://facebook.com/..."],
+                    ["instagram", "Instagram", "https://instagram.com/..."],
+                    ["youtube", "YouTube", "https://youtube.com/@..."],
+                  ] as const
+                ).map(([k, label, ph]) => (
+                  <Field key={k} label={label} error={issuesOf(ContentSchema.shape.social, c.social)[k]}>
+                    <input value={c.social[k]} onChange={(e) => set("social", { ...c.social, [k]: e.target.value })} placeholder={ph} />
+                  </Field>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {tab === "contact" && <ContactEditor v={c.contact} onChange={(v) => set("contact", v)} />}
 
           {tab === "credit" && (
             <div className="adm-panel narrow">
@@ -704,6 +835,146 @@ function History({ versions, onRestore, disabled }: { versions: Version[]; onRes
           </li>
         ))}
       </ul>
+    </div>
+  );
+}
+
+/* ---------------- Umumiy kartochka maydonlari ---------------- */
+type FieldDef<T> = { k: keyof T & string; label: string; max?: number; area?: boolean; hint?: string; placeholder?: string };
+function CardFields<T extends Record<string, string>>({ value, schema, fields, onChange }: { value: T; schema: Parameters<typeof issuesOf>[0]; fields: FieldDef<T>[]; onChange: (v: T) => void }) {
+  const err = issuesOf(schema, value);
+  return (
+    <div className="adm-card-fields">
+      {fields.map((f) => (
+        <Field key={f.k} label={f.label} hint={f.hint} error={err[f.k]}>
+          {f.area ? (
+            <textarea rows={3} value={value[f.k]} maxLength={f.max} onChange={(e) => onChange({ ...value, [f.k]: e.target.value })} />
+          ) : (
+            <input value={value[f.k]} maxLength={f.max} placeholder={f.placeholder} onChange={(e) => onChange({ ...value, [f.k]: e.target.value })} />
+          )}
+        </Field>
+      ))}
+    </div>
+  );
+}
+
+/* ---------------- Aloqa va Telegram ---------------- */
+function ContactEditor({ v, onChange }: { v: SiteContent["contact"]; onChange: (v: SiteContent["contact"]) => void }) {
+  const [st, setSt] = useState<TgStatus | null>(null);
+  const [chats, setChats] = useState<{ id: string; type: string; name: string }[] | null>(null);
+  const [msg, setMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+  const [busy, start] = useTransition();
+  const refresh = () => start(async () => setSt(await tgStatusAction()));
+  useEffect(refresh, []);
+  const ready = !!st && st.hasToken && !st.error && !!st.chatId;
+
+  return (
+    <div className="adm-panel narrow">
+      <h2>Aloqa va Telegram</h2>
+      <p className="adm-sub">Saytdagi “Aloqa” formasidan yuborilgan murojaatlar Telegram botingizga keladi.</p>
+
+      <label className="adm-switch">
+        <input type="checkbox" checked={v.enabled} onChange={(e) => onChange({ ...v, enabled: e.target.checked })} />
+        <span className="track" aria-hidden="true">
+          <i />
+        </span>
+        <span>
+          <b>{v.enabled ? "Aloqa formasi yoqilgan" : "Aloqa formasi oʻchirilgan"}</b>
+          <small>{v.enabled ? "Oʻchirsangiz, oynada faqat quyidagi matn chiqadi" : "Yoqish uchun bosing"}</small>
+        </span>
+      </label>
+      <div style={{ marginTop: 14 }}>
+        <Field label="Oyna matni" hint="Forma ustida chiqadi (forma oʻchiq boʻlsa — yagona matn)">
+          <input value={v.text} maxLength={200} onChange={(e) => onChange({ ...v, text: e.target.value })} />
+        </Field>
+      </div>
+
+      <h3>Telegram bot holati</h3>
+      {!st ? (
+        <p className="adm-hint">Tekshirilmoqda…</p>
+      ) : (
+        <ul className="adm-tg">
+          <li className={st.hasToken && !st.error ? "ok" : "bad"}>
+            Bot tokeni (<code>TELEGRAM_BOT_TOKEN</code>):{" "}
+            {!st.hasToken ? "oʻrnatilmagan" : st.error ? `xato — ${st.error}` : <b>@{st.bot}</b>}
+          </li>
+          <li className={st.chatId ? "ok" : "bad"}>
+            Chat ID (<code>TELEGRAM_CHAT_ID</code>): {st.chatId ? <b>{st.chatId}</b> : "oʻrnatilmagan"}
+          </li>
+          <li className={ready ? "ok" : "bad"}>{ready ? "Forma xabarlarni botga yuboradi." : "Sozlash tugamaguncha forma “xizmat hali sozlanmagan” deb javob beradi."}</li>
+        </ul>
+      )}
+      <div className="ph-actions">
+        <button type="button" className="adm-btn" disabled={busy} onClick={refresh}>
+          Qayta tekshirish
+        </button>
+        <button
+          type="button"
+          className="adm-btn"
+          disabled={busy || !st?.hasToken || !!st?.error}
+          onClick={() =>
+            start(async () => {
+              const r = await tgChatsAction();
+              if (r.ok) setChats(r.chats), setMsg(r.chats.length ? null : { kind: "err", text: "Hali hech kim botga yozmagan. Botga /start yuboring (yoki botni guruhga qoʻshing) va qayta bosing." });
+              else setMsg({ kind: "err", text: r.error });
+            })
+          }
+        >
+          Chat ID ni topish
+        </button>
+        <button
+          type="button"
+          className="adm-btn primary"
+          disabled={busy || !ready}
+          onClick={() =>
+            start(async () => {
+              const r = await tgTestAction();
+              setMsg(r.ok ? { kind: "ok", text: "Sinov xabari yuborildi — Telegramni tekshiring." } : { kind: "err", text: r.error });
+            })
+          }
+        >
+          Sinov xabarini yuborish
+        </button>
+      </div>
+      {msg && <p className={`ph-check ${msg.kind === "ok" ? "ok" : "bad"}`}>{msg.text}</p>}
+      {chats && chats.length > 0 && (
+        <table className="adm-tg-chats">
+          <thead>
+            <tr>
+              <th>Chat</th>
+              <th>Turi</th>
+              <th>Chat ID</th>
+            </tr>
+          </thead>
+          <tbody>
+            {chats.map((ch) => (
+              <tr key={ch.id}>
+                <td>{ch.name}</td>
+                <td>{{ private: "shaxsiy", group: "guruh", supergroup: "guruh", channel: "kanal" }[ch.type] ?? ch.type}</td>
+                <td>
+                  <code>{ch.id}</code>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+
+      <h3>Qanday sozlanadi</h3>
+      <ol className="adm-steps">
+        <li>
+          Telegramda <b>@BotFather</b> ga <code>/newbot</code> yozing, botga nom bering va berilgan <b>token</b>ni nusxalang.
+        </li>
+        <li>
+          Vercel → loyiha → <b>Settings → Environment Variables</b> boʻlimida <code>TELEGRAM_BOT_TOKEN</code> nomi bilan tokenni qoʻshing (Production va Preview).
+        </li>
+        <li>Yangi botingizga Telegramda <code>/start</code> yozing (yoki botni xabarlar tushadigan guruhga qoʻshing).</li>
+        <li>
+          Vercelda <b>Deployments → Redeploy</b> qiling, soʻng shu yerda “Chat ID ni topish”ni bosing va chiqqan raqamni <code>TELEGRAM_CHAT_ID</code> sifatida qoʻshing.
+        </li>
+        <li>Yana bir marta Redeploy qiling va “Sinov xabarini yuborish”ni bosing.</li>
+      </ol>
+      <p className="adm-hint">Token maxfiy: uni saytga yoki admin panelga yozmang, faqat Vercel sozlamalarida saqlang.</p>
     </div>
   );
 }

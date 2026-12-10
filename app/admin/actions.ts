@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { SESSION_COOKIE, SESSION_TTL, authConfigured, checkPassword, createSessionToken } from "@/lib/auth";
 import { requireAdmin } from "@/lib/admin-guard";
 import { restoreVersion, saveContent } from "@/lib/store";
+import { tgChatId, tgHasToken, tgMe, tgRecentChats, tgSend } from "@/lib/telegram";
 
 export type LoginState = { error?: string };
 
@@ -50,4 +51,30 @@ export async function restoreAction(url: string) {
     console.error("[admin] tiklashda xato:", e);
     return { ok: false as const, error: "Versiyani tiklab boʻlmadi." };
   }
+}
+
+/* ---------------- Telegram ---------------- */
+
+export type TgStatus = { hasToken: boolean; chatId: string; bot?: string; error?: string };
+
+export async function tgStatusAction(): Promise<TgStatus> {
+  await requireAdmin();
+  const out: TgStatus = { hasToken: tgHasToken(), chatId: tgChatId() };
+  if (out.hasToken) {
+    const me = await tgMe();
+    if (me.ok) out.bot = me.result.username;
+    else out.error = me.description || "Token notoʻgʻri";
+  }
+  return out;
+}
+
+export async function tgChatsAction() {
+  await requireAdmin();
+  return tgRecentChats();
+}
+
+export async function tgTestAction() {
+  await requireAdmin();
+  const r = await tgSend("✅ <b>Sinov xabari</b>\nAdmin paneldan yuborildi. Saytdagi “Aloqa” formasidan kelgan murojaatlar shu yerga tushadi.");
+  return r.ok ? { ok: true as const } : { ok: false as const, error: r.description || "Yuborilmadi" };
 }
