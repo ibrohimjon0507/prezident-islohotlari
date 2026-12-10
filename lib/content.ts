@@ -101,7 +101,13 @@ export const YearSchema = z.object({
 export const ProgramSchema = z.object({ title: req(40, "Dastur nomi"), text: opt(500) });
 export const LifeCardSchema = z.object({ title: req(40, "Sarlavha"), text: opt(120), video: link });
 export const OppSchema = z.object({ title: req(40, "Sarlavha"), text: opt(120), url: link });
-export const BookSchema = z.object({ title: req(80, "Kitob nomi"), text: opt(500), url: link });
+/** file — kitobning PDF fayli (admin paneldan yuklanadi): saytda onlayn oʻqiladi va yuklab olinadi */
+export const BookSchema = z.object({
+  title: req(80, "Kitob nomi"),
+  text: opt(500),
+  url: link,
+  file: asset.refine((v) => v === "" || /\.pdf($|\?)/i.test(v), "Faqat PDF fayl boʻlsin"),
+});
 
 export const ContentSchema = z.object({
   version: z.literal(2),
@@ -158,9 +164,9 @@ export const DEFAULT_CONTENT: SiteContent = {
     { title: "Davlat xizmatlari", text: "Qulay, shaffof va zamonaviy xizmatlar", url: "https://my.gov.uz" },
   ],
   books: [
-    { title: "Yangi Oʻzbekiston strategiyasi", text: "Kitobda Yangi Oʻzbekistonni barpo etishning asosiy yoʻnalishlari, islohotlarning gʻoyaviy asoslari va maqsadlari bayon etilgan.", url: "" },
-    { title: "Yangi Oʻzbekiston taraqqiyot strategiyasi", text: "Kitob mamlakat taraqqiyotining strategik yoʻnalishlari, ustuvor vazifalari va amalga oshirilayotgan dasturlarga bagʻishlangan.", url: "" },
-    { title: "Milliy tiklanishdan — milliy yuksalish sari", text: "Asarda milliy tiklanish jarayonidan milliy yuksalish bosqichiga oʻtish gʻoyasi va uning amaliy yoʻnalishlari yoritilgan.", url: "" },
+    { title: "Yangi Oʻzbekiston strategiyasi", text: "Kitobda Yangi Oʻzbekistonni barpo etishning asosiy yoʻnalishlari, islohotlarning gʻoyaviy asoslari va maqsadlari bayon etilgan.", url: "", file: "" },
+    { title: "Yangi Oʻzbekiston taraqqiyot strategiyasi", text: "Kitob mamlakat taraqqiyotining strategik yoʻnalishlari, ustuvor vazifalari va amalga oshirilayotgan dasturlarga bagʻishlangan.", url: "", file: "" },
+    { title: "Milliy tiklanishdan — milliy yuksalish sari", text: "Asarda milliy tiklanish jarayonidan milliy yuksalish bosqichiga oʻtish gʻoyasi va uning amaliy yoʻnalishlari yoritilgan.", url: "", file: "" },
   ],
   booksUrl: "",
   social: { telegram: "", facebook: "", instagram: "", youtube: "" },
@@ -227,6 +233,8 @@ export function migrate(raw: unknown): SiteContent {
       social: { ...DEFAULT_CONTENT.social, ...((r.social as object) ?? {}) },
       contact: { ...DEFAULT_CONTENT.contact, ...((r.contact as object) ?? {}) },
       credit: { ...DEFAULT_CONTENT.credit, ...((r.credit as object) ?? {}) },
+      // eski kontentda kitoblarning "file" maydoni yoʻq edi
+      books: Array.isArray(r.books) ? (r.books as object[]).map((b) => ({ file: "", ...b })) : DEFAULT_CONTENT.books,
     };
     const p = ContentSchema.safeParse(merged);
     return p.success ? p.data : DEFAULT_CONTENT;
@@ -289,3 +297,9 @@ export const TIMELINE_PHOTOS: Record<string, YearPhoto> = {
 const LEGACY = /^\/photos\/timeline-\d\.jpg$/;
 export const yearPhoto = (y: Year): YearPhoto | null =>
   y.photo && !LEGACY.test(y.photo) ? { src: y.photo } : TIMELINE_PHOTOS[y.year] ?? null;
+
+/** Kitob faylini yuklab olish havolasi: Vercel Blob'da ?download=1 faylni ochmasdan yuklab beradi */
+export function bookDownloadUrl(file: string) {
+  if (/^https:\/\/[^/]+\.public\.blob\.vercel-storage\.com\//.test(file) && !file.includes("?")) return `${file}?download=1`;
+  return file;
+}

@@ -231,3 +231,14 @@
 .adm-tg-chats{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
 .adm-tg-chats th,.adm-tg-chats td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
 .adm-steps{list-style:decimal;margin:8px 0 10px;padding-left:22px;display:grid;gap:8px;font-size:14px;line-height:1.55}
+
+/* Kitob PDF fayli */
+.adm-pdf{margin-top:6px}
+.adm-pdf-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px dashed var(--line);border-radius:10px;background:rgba(127,127,127,.04)}
+.adm-pdf-row.has{border-style:solid}
+.adm-pdf-ic{flex:none;display:grid;place-items:center;width:38px;height:46px;border-radius:5px;background:#c0392b;color:#fff;font:700 11px/1 system-ui,sans-serif;letter-spacing:.04em;opacity:.35}
+.adm-pdf-row.has .adm-pdf-ic{opacity:1}
+.adm-pdf-info{display:flex;flex-direction:column;gap:2px;min-width:0}
+.adm-pdf-info b{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adm-pdf-info small{font-size:12px;color:var(--muted)}
+.adm-pdf-info a{text-decoration:underline}
