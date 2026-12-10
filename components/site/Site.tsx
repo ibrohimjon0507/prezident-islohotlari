@@ -5,7 +5,8 @@
  */
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useUI } from "@/components/ui/UIProvider";
 import { countUp, useReveal } from "@/components/ui/useReveal";
 import { ArchFrame, Damask, HeroBand, HeroCorner, Rosette, TowerLeft, TowerRight } from "@/components/ornaments/Ornaments";
@@ -14,7 +15,7 @@ import UzMap from "./UzMap";
 import Timeline from "./Timeline";
 import { Footer, Header, useAnchor } from "./Chrome";
 import { UZ_REGIONS } from "@/lib/uzmap";
-import { coverLines, heroPhoto, lifePhoto, parseNum, youtubeId, type SiteContent } from "@/lib/content";
+import { bookDownloadUrl, coverLines, heroPhoto, lifePhoto, parseNum, youtubeId, type SiteContent } from "@/lib/content";
 import { esc } from "@/lib/site";
 
 export const Arrow = () => (
@@ -66,15 +67,53 @@ function videoModal(l: SiteContent["lifeCards"][number], photo: string) {
   return `${media}<h3>${esc(l.title)}</h3>${l.text ? `<p>${esc(l.text)}</p>` : ""}${link}${soon}`;
 }
 
+/** Kitob oʻqish oynasi faqat kerak boʻlganda yuklanadi (pdf.js katta) */
+const BookReader = dynamic(() => import("./BookReader"), { ssr: false });
+
+const DlIcon = () => (
+  <svg className="dl" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+const ReadIcon = () => (
+  <svg className="dl" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5v13" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" />
+  </svg>
+);
+
 const sorted = [...UZ_REGIONS].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
 
 export default function Site({ c }: { c: SiteContent }) {
-  const { openModal, toast } = useUI();
+  const { openModal, closeModal, toast } = useUI();
   const go = useAnchor();
   const root = useRef<HTMLDivElement>(null);
   const [region, setRegion] = useState<string | null>(null);
   const [selOpen, setSelOpen] = useState(false);
   const [year, setYear] = useState(2016);
+  /** Ochiq kitob (0, 1, 2) — manzilda #kitob-1 koʻrinishida, ulashsa boʻladi */
+  const [reading, setReading] = useState<number | null>(null);
+
+  useEffect(() => {
+    const sync = () => {
+      const m = /^#kitob-(\d+)$/.exec(window.location.hash);
+      const i = m ? Number(m[1]) - 1 : -1;
+      const ok = i >= 0 && !!c.books[i]?.file;
+      if (ok) closeModal();
+      setReading(ok ? i : null);
+    };
+    sync();
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, [c.books, closeModal]);
+  const openBook = (i: number) => {
+    closeModal();
+    if (window.location.hash !== `#kitob-${i + 1}`) window.history.pushState(null, "", `#kitob-${i + 1}`);
+    setReading(i);
+  };
+  const closeBook = useCallback(() => {
+    setReading(null);
+    if (/^#kitob-/.test(window.location.hash)) window.history.replaceState(null, "", window.location.pathname + window.location.search);
+  }, []);
 
   useReveal(root, (el) => {
     el.querySelectorAll<HTMLElement>("[data-count]").forEach((n) => countUp(n, Number(n.dataset.count), Number(n.dataset.dec || 0)));
@@ -388,11 +427,21 @@ export default function Site({ c }: { c: SiteContent }) {
             <div className="bgrid">
               {c.books.map((b, i) => {
                 const tone = `b${(i % 3) + 1}`;
-                const more = b.url ? `<p><a class="btn btn-teal" href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">Kitobni oʻqish</a></p>` : "";
-                const open = () => openModal(`${tag("SHAVKAT MIRZIYOYEV")}<h3>${esc(b.title)}</h3>${b.text ? `<p>${esc(b.text)}</p>` : ""}${more}`);
+                const acts = b.file
+                  ? `<p class="m-acts"><a class="btn btn-teal" href="#kitob-${i + 1}">Onlayn oʻqish</a><a class="btn btn-out" href="${esc(bookDownloadUrl(b.file))}" download target="_blank" rel="noopener noreferrer">Yuklab olish</a></p>`
+                  : b.url
+                    ? `<p><a class="btn btn-teal" href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">Kitobni oʻqish</a></p>`
+                    : "";
+                const about = () =>
+                  openModal(`${tag("SHAVKAT MIRZIYOYEV")}<h3>${esc(b.title)}</h3>${b.text ? `<p>${esc(b.text)}</p>` : ""}${acts}`, (root) => {
+                    root.querySelector<HTMLAnchorElement>('a[href^="#kitob-"]')?.addEventListener("click", (e) => {
+                      e.preventDefault();
+                      openBook(i);
+                    });
+                  });
                 return (
                   <div key={i} className="bk rv" style={{ transitionDelay: `${i * 0.1}s` }}>
-                    <button type="button" className={`book ${tone}`} onClick={open} aria-label={b.title}>
+                    <button type="button" className={`book ${tone}`} onClick={b.file ? () => openBook(i) : about} aria-label={b.file ? `${b.title} — onlayn oʻqish` : b.title}>
                       <span className="spine" />
                       <span className="cover">
                         {tone === "b3" && <span className="frame" />}
@@ -407,11 +456,33 @@ export default function Site({ c }: { c: SiteContent }) {
                           ))}
                         </span>
                       </span>
+                      {b.file && (
+                        <span className="open-hint" aria-hidden="true">
+                          <ReadIcon />
+                          Oʻqish
+                        </span>
+                      )}
                     </button>
                     <h3>{b.title}</h3>
-                    <button type="button" className="btn btn-out" onClick={open}>
-                      Kitob haqida
-                    </button>
+                    {b.file ? (
+                      <div className="bk-acts">
+                        <button type="button" className="btn btn-teal" onClick={() => openBook(i)}>
+                          <ReadIcon />
+                          Onlayn oʻqish
+                        </button>
+                        <a className="btn btn-out" href={bookDownloadUrl(b.file)} download target="_blank" rel="noopener noreferrer" aria-label={`${b.title} — yuklab olish (PDF)`}>
+                          <DlIcon />
+                          Yuklab olish
+                        </a>
+                        <button type="button" className="bk-about" onClick={about}>
+                          Kitob haqida
+                        </button>
+                      </div>
+                    ) : (
+                      <button type="button" className="btn btn-out" onClick={about}>
+                        Kitob haqida
+                      </button>
+                    )}
                   </div>
                 );
               })}
@@ -422,6 +493,7 @@ export default function Site({ c }: { c: SiteContent }) {
       </main>
 
       <Footer c={c} />
+      {reading !== null && c.books[reading]?.file && <BookReader book={c.books[reading]} onClose={closeBook} />}
     </div>
   );
 }

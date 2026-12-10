@@ -896,3 +896,67 @@ ul,ol{list-style:none}
 .tl-wrap{opacity:0;transform:translateY(calc(var(--u)*9));transition:opacity .9s var(--ease),transform .9s var(--ease)}
 .tl-wrap.go{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.tl-wrap{opacity:1;transform:none}}
+
+/* ================= Prezident asarlari: oʻqish va yuklab olish ================= */
+.btn .dl{width:calc(var(--u)*7);height:calc(var(--u)*7);min-width:15px;min-height:15px;flex:none}
+.bk-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:calc(var(--u)*3);margin-top:calc(var(--u)*2)}
+.bk-acts .btn{margin:0;height:calc(var(--u)*19);padding:0 calc(var(--u)*8);min-height:38px;font-size:max(12.5px,calc(var(--u)*6))}
+.bk-about{flex-basis:100%;margin-top:calc(var(--u)*1);font:600 max(12px,calc(var(--u)*5.4))/1.4 var(--text);color:#2c4f8f;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(44,79,143,.35)}
+.bk-about:hover{text-decoration-color:currentColor}
+.book .open-hint{position:absolute;left:50%;bottom:calc(var(--u)*7);display:flex;align-items:center;gap:6px;padding:calc(var(--u)*2) calc(var(--u)*5);border-radius:99px;background:rgba(255,255,255,.95);color:var(--ink);font:600 max(11px,calc(var(--u)*5))/1 var(--text);box-shadow:0 6px 18px rgba(0,0,0,.25);transform:translate(-45%,calc(var(--u)*4));opacity:0;transition:opacity .45s var(--ease),transform .45s var(--ease);pointer-events:none}
+.book .open-hint .dl{width:15px;height:15px}
+.bk:hover .book .open-hint,.book:focus-visible .open-hint{opacity:1;transform:translate(-45%,0)}
+.mbox .m-acts{display:flex;flex-wrap:wrap;gap:10px}
+
+.rdr{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;background:#1b2130;color:#fff;animation:rdrIn .45s var(--ease) both}
+@keyframes rdrIn{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
+.rdr-bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 16px 10px 20px;background:linear-gradient(180deg,#0f2552,#0b1d44);border-bottom:1px solid rgba(201,164,79,.45);box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.rdr-ttl{display:flex;flex-direction:column;min-width:0}
+.rdr-ttl small{font:600 10.5px/1.2 var(--text);letter-spacing:.14em;color:#e2c47c}
+.rdr-ttl b{font:600 16px/1.3 var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rdr-tools{display:flex;align-items:center;gap:10px;flex:none}
+.rdr-tools button{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;color:#fff;font:500 20px/1 var(--text);transition:background .25s}
+.rdr-tools button:hover:not(:disabled){background:rgba(255,255,255,.12)}
+.rdr-tools button:disabled{opacity:.35;cursor:default}
+.rdr-pg,.rdr-zoom{display:flex;align-items:center;gap:4px;padding:0 4px;height:40px;border-radius:10px;background:rgba(255,255,255,.07)}
+.rdr-pg input{width:46px;height:28px;border-radius:6px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:#fff;text-align:center;font:600 14px/1 var(--text)}
+.rdr-pg span,.rdr-zoom span{font:500 13.5px/1 var(--text);color:rgba(255,255,255,.8);padding:0 4px;min-width:44px;text-align:center}
+.rdr-pg span{min-width:0}
+.rdr-dl{display:flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:10px;background:linear-gradient(180deg,#14a6c2,#0b8ea9);font:600 14px/1 var(--text);color:#fff;transition:transform .25s,box-shadow .25s}
+.rdr-dl:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(14,152,182,.4)}
+.rdr .rdr-x{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:8px;color:#fff;border:1px solid rgba(255,255,255,.25);transition:background .25s}
+.rdr .rdr-x:hover{background:rgba(255,255,255,.12)}
+.rdr-body{flex:1;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:radial-gradient(ellipse at top,#2a3346,#161b27 70%)}
+.rdr-pages{display:flex;flex-direction:column;align-items:center;gap:16px;padding:16px;min-width:min-content}
+.rdr-page{position:relative;flex:none;background:#fff;border-radius:2px;box-shadow:0 10px 30px rgba(0,0,0,.45);overflow:hidden}
+.rdr-page canvas{display:block;opacity:0;transition:opacity .4s}
+.rdr-page.on canvas{opacity:1}
+.rdr-num{position:absolute;inset:0;display:grid;place-items:center;font:600 28px/1 var(--display);color:#c8ccd6;background:linear-gradient(110deg,#fff 30%,#f1f2f5 50%,#fff 70%) 0 0/250% 100%;animation:rdrShim 1.4s linear infinite}
+@keyframes rdrShim{to{background-position:-250% 0}}
+.rdr-state{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:40px 20px;text-align:center;font:500 16px/1.5 var(--text)}
+.rdr-sub{color:rgba(255,255,255,.7);font-size:14.5px;margin-top:-8px}
+.rdr-acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.rdr-acts .btn{height:44px;padding:0 22px;font-size:14.5px}
+.rdr-prog{width:220px;height:4px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}
+.rdr-prog i{display:block;height:100%;background:linear-gradient(90deg,#c9a44f,#e2c47c);transition:width .3s}
+.rdr-book{position:relative;width:64px;height:48px;perspective:300px}
+.rdr-book i{position:absolute;left:50%;top:0;width:32px;height:48px;background:linear-gradient(90deg,#e8e2d3,#fff);border-radius:0 3px 3px 0;transform-origin:left center;animation:rdrFlip 1.8s var(--ease) infinite}
+.rdr-book i:nth-child(2){animation-delay:.3s}
+.rdr-book i:nth-child(3){animation-delay:.6s}
+.rdr-book::before{content:"";position:absolute;left:0;top:0;width:32px;height:48px;background:linear-gradient(90deg,#fff,#e8e2d3);border-radius:3px 0 0 3px}
+@keyframes rdrFlip{0%,15%{transform:rotateY(0)}60%,100%{transform:rotateY(-180deg)}}
+@media (max-width:760px){
+  .rdr-bar{flex-wrap:wrap;padding:8px 10px;gap:8px 10px}
+  .rdr-ttl{flex:1}
+  .rdr-ttl b{font-size:14.5px}
+  .rdr .rdr-x{width:36px;height:36px}
+  .rdr-tools{order:3;width:100%;justify-content:space-between;gap:6px}
+  .rdr-pg,.rdr-zoom{height:38px}
+  .rdr-tools button{width:30px;height:30px}
+  .rdr-pg input{width:40px}
+  .rdr-dl span{display:none}
+  .rdr-dl{height:38px;padding:0 12px}
+  .rdr-zoom span{min-width:38px}
+  .rdr-pages{padding:10px 8px;gap:10px}
+}
+@media (prefers-reduced-motion:reduce){.rdr,.rdr-num,.rdr-book i{animation:none}}

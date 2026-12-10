@@ -157,6 +157,77 @@ function PhotoField({ spec, value, fallback, onChange, disabled, name, compact }
   );
 }
 
+/* ---------------- Kitob fayli (PDF) ---------------- */
+const fmtSize = (b: number) => (b >= 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
+const fileName = (url: string) => decodeURIComponent(url.split("?")[0].split("/").pop() || "").replace(/-[A-Za-z0-9]{20,}(?=\.pdf$)/i, "");
+
+function PdfField({ value, onChange, disabled, name }: { value: string; onChange: (v: string) => void; disabled: boolean; name: string }) {
+  const ref = useRef<HTMLInputElement>(null);
+  const [progress, setProgress] = useState<number | null>(null);
+  const [err, setErr] = useState("");
+  const [size, setSize] = useState<number | null>(null);
+
+  const pick = async (file?: File) => {
+    if (!file) return;
+    setErr("");
+    if (file.type !== "application/pdf" && !/\.pdf$/i.test(file.name)) return setErr("Faqat PDF fayl yuklang.");
+    if (file.size > 150 * 1024 * 1024) return setErr("Fayl 150 MB dan katta boʻlmasligi kerak.");
+    try {
+      setProgress(0);
+      const res = await upload(`uploads/kitob-${name}-${slugify(file.name.replace(/\.[^.]+$/, "")) || "kitob"}.pdf`, file, {
+        access: "public",
+        contentType: "application/pdf",
+        handleUploadUrl: "/api/admin/upload",
+        multipart: file.size > 8 * 1024 * 1024,
+        onUploadProgress: (p) => setProgress(Math.round(p.percentage)),
+      });
+      setSize(file.size);
+      onChange(res.url);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Yuklab boʻlmadi");
+    } finally {
+      setProgress(null);
+      if (ref.current) ref.current.value = "";
+    }
+  };
+
+  return (
+    <div className="adm-pdf">
+      <div className={`adm-pdf-row${value ? " has" : ""}`}>
+        <span className="adm-pdf-ic" aria-hidden="true">PDF</span>
+        {value ? (
+          <span className="adm-pdf-info">
+            <b>{fileName(value) || "kitob.pdf"}</b>
+            <small>
+              {size ? `${fmtSize(size)} · ` : ""}
+              <a href={value} target="_blank" rel="noopener noreferrer">
+                Ochib koʻrish
+              </a>
+            </small>
+          </span>
+        ) : (
+          <span className="adm-pdf-info">
+            <b>Fayl yuklanmagan</b>
+            <small>PDF yuklansa, saytda “Onlayn oʻqish” va “Yuklab olish” tugmalari chiqadi</small>
+          </span>
+        )}
+      </div>
+      <div className="ph-actions">
+        <input ref={ref} type="file" accept="application/pdf,.pdf" hidden onChange={(e) => pick(e.target.files?.[0])} />
+        <button type="button" className="adm-btn primary" disabled={disabled || progress !== null} onClick={() => ref.current?.click()}>
+          {progress !== null ? `Yuklanmoqda… ${progress}%` : value ? "Boshqa PDF yuklash" : "PDF yuklash"}
+        </button>
+        {value && (
+          <button type="button" className="adm-btn ghost" onClick={() => onChange("")}>
+            Faylni olib tashlash
+          </button>
+        )}
+      </div>
+      {err && <p className="adm-error">{err}</p>}
+    </div>
+  );
+}
+
 /* ---------------- Asosiy muharrir ---------------- */
 type Tab = "hero" | "programs" | "quote" | "categories" | "timeline" | "photos" | "opps" | "books" | "social" | "contact" | "credit" | "history";
 const TABS: { id: Tab; label: string }[] = [
@@ -394,7 +465,7 @@ export default function AdminEditor({ initial, versions, storeReady }: { initial
           {tab === "books" && (
             <div className="adm-panel">
               <h2>Prezident asarlari</h2>
-              <p className="adm-sub">Uchta kitob. Muqovadagi yozuv nomdan avtomatik yasaladi. Havola qoʻyilsa, “Kitob haqida” oynasida “Kitobni oʻqish” tugmasi chiqadi.</p>
+              <p className="adm-sub">Uchta kitob. Muqovadagi yozuv nomdan avtomatik yasaladi. Kitobning PDF faylini yuklasangiz, saytda uni toʻgʻridan-toʻgʻri oʻqish va yuklab olish mumkin boʻladi (PDF 150 MB gacha). PDF boʻlmasa va havola qoʻyilsa, “Kitob haqida” oynasida oʻsha havola chiqadi.</p>
               <Field label="“Barcha asarlar” havolasi" hint="Boʻsh boʻlsa, tugma chiqmaydi" error={issuesOf(ContentSchema.pick({ booksUrl: true }), { booksUrl: c.booksUrl }).booksUrl}>
                 <input value={c.booksUrl} onChange={(e) => set("booksUrl", e.target.value)} placeholder="https://..." />
               </Field>
@@ -408,10 +479,13 @@ export default function AdminEditor({ initial, versions, storeReady }: { initial
                       fields={[
                         { k: "title", label: "Kitob nomi", max: 80 },
                         { k: "text", label: "Kitob haqida", max: 500, area: true },
-                        { k: "url", label: "Havola (ixtiyoriy)", placeholder: "https://..." },
+                        { k: "url", label: "Tashqi havola (ixtiyoriy)", placeholder: "https://...", hint: "PDF yuklanmagan boʻlsa ishlatiladi" },
                       ]}
                       onChange={(v) => set("books", c.books.map((x, j) => (j === i ? v : x)))}
                     />
+                    <span className="adm-label" style={{ display: "block", marginTop: 10 }}>Kitob fayli (PDF)</span>
+                    <PdfField value={b.file} disabled={!storeReady} name={String(i + 1)} onChange={(v) => set("books", c.books.map((x, j) => (j === i ? { ...x, file: v } : x)))} />
+                    {issuesOf(BookSchema, b).file && <p className="adm-error">{issuesOf(BookSchema, b).file}</p>}
                   </div>
                 ))}
               </div>

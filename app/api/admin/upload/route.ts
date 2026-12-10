@@ -2,9 +2,10 @@ import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { NextResponse } from "next/server";
 import { isAdmin } from "@/lib/admin-guard";
 
-const ALLOWED = ["image/jpeg", "image/png", "image/webp", "image/avif"];
+const IMAGES = ["image/jpeg", "image/png", "image/webp", "image/avif"];
+const MB = 1024 * 1024;
 
-/** Admin paneldan rasm yuklash uchun vaqtinchalik token beradi (fayl brauzerdan toʻgʻridan-toʻgʻri Blob'ga yuklanadi) */
+/** Admin paneldan rasm va kitob (PDF) yuklash uchun vaqtinchalik token beradi (fayl brauzerdan toʻgʻridan-toʻgʻri Blob'ga yuklanadi) */
 export async function POST(request: Request) {
   const body = (await request.json()) as HandleUploadBody;
   try {
@@ -14,7 +15,10 @@ export async function POST(request: Request) {
       onBeforeGenerateToken: async (pathname) => {
         if (!(await isAdmin())) throw new Error("Ruxsat yoʻq");
         if (!pathname.startsWith("uploads/")) throw new Error("Notoʻgʻri yoʻl");
-        return { allowedContentTypes: ALLOWED, maximumSizeInBytes: 30 * 1024 * 1024, addRandomSuffix: true };
+        // Kitoblar: uploads/kitob-....pdf, 150 MB gacha
+        if (pathname.startsWith("uploads/kitob-") && pathname.toLowerCase().endsWith(".pdf"))
+          return { allowedContentTypes: ["application/pdf"], maximumSizeInBytes: 150 * MB, addRandomSuffix: true };
+        return { allowedContentTypes: IMAGES, maximumSizeInBytes: 30 * MB, addRandomSuffix: true };
       },
     });
     return NextResponse.json(json);
