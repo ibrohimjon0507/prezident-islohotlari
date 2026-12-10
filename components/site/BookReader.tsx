@@ -97,7 +97,9 @@ export default function BookReader({ book, onClose }: { book: Book; onClose: () 
     const p = Math.min(total, Math.max(1, Math.floor((el.scrollTop + el.clientHeight * 0.35) / (pageH + gap)) + 1));
     setPage(p);
   }, [pageH, total]);
-  useEffect(() => setJump(String(page)), [page]);
+  useEffect(() => {
+    setJump(String(page));
+  }, [page]);
 
   const goTo = (p: number) => {
     const el = scroller.current;

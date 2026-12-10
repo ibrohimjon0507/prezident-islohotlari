@@ -25,6 +25,8 @@ import {
 } from "@/lib/content";
 import type { Version } from "@/lib/store";
 import { Rosette } from "@/components/ornaments/Ornaments";
+import { UZ_REGIONS } from "@/lib/uzmap";
+import { REGION_STATS, STATS_UPDATED, STATS_YEARS, pct, sum } from "@/lib/regions";
 import { ICON_MAP } from "@/components/icons/Icons";
 
 const fmtDate = (iso: string) => {
@@ -229,12 +231,13 @@ function PdfField({ value, onChange, disabled, name }: { value: string; onChange
 }
 
 /* ---------------- Asosiy muharrir ---------------- */
-type Tab = "hero" | "programs" | "quote" | "categories" | "timeline" | "photos" | "opps" | "books" | "social" | "contact" | "credit" | "history";
+type Tab = "hero" | "programs" | "quote" | "categories" | "regions" | "timeline" | "photos" | "opps" | "books" | "social" | "contact" | "credit" | "history";
 const TABS: { id: Tab; label: string }[] = [
   { id: "hero", label: "Bosh qism" },
   { id: "programs", label: "7 milliy dastur" },
   { id: "quote", label: "Prezident soʻzi" },
   { id: "categories", label: "Natijalar boʻlimlari" },
+  { id: "regions", label: "Hududlar" },
   { id: "timeline", label: "10 yil solnomasi" },
   { id: "photos", label: "Inson hayotida (video)" },
   { id: "opps", label: "Siz uchun imkoniyatlar" },
@@ -458,6 +461,47 @@ export default function AdminEditor({ initial, versions, storeReady }: { initial
                     />
                   </div>
                 ))}
+              </div>
+            </div>
+          )}
+
+          {tab === "regions" && (
+            <div className="adm-panel">
+              <h2>Hududlardagi oʻzgarishlar</h2>
+              <p className="adm-sub">
+                Har bir hudud oynasidagi raqamlar (iqtisodiyot, investitsiyalar, sanoat, eksport, uy-joy, aholi) Statistika agentligining rasmiy ochiq maʼlumotlaridan (siat.stat.uz) avtomatik olinadi: {STATS_YEARS.from}–{STATS_YEARS.to} yillar, {STATS_UPDATED.split("-").reverse().join(".")} holatiga. Bu yerda hudud uchun qoʻshimcha “Asosiy oʻzgarishlar” matnini yozishingiz mumkin (masalan, qurilgan yirik obyektlar). Har bir fakt yangi qatordan yozilsin. Boʻsh boʻlsa, bu qism chiqmaydi.
+              </p>
+              <div className="adm-cards">
+                {[...UZ_REGIONS]
+                  .sort((a, b) => a.name.localeCompare(b.name))
+                  .map((r) => {
+                    const st = REGION_STATS[r.id];
+                    const v = c.regionNotes[r.id] ?? "";
+                    return (
+                      <div key={r.id} className="adm-card">
+                        <h3 className="ph-sec-t">{r.name}</h3>
+                        {st && (
+                          <p className="adm-hint">
+                            YaHM: {sum(st.grp[1])}, real oʻsish {pct(st.grpIdx)} · investitsiyalar {pct(st.invIdx)}
+                          </p>
+                        )}
+                        <Field label="Asosiy oʻzgarishlar (ixtiyoriy)" hint={`${v.length} / 1500`} error={v.length > 1500 ? "Matn juda uzun (1500 belgigacha)" : undefined}>
+                          <textarea
+                            rows={4}
+                            value={v}
+                            maxLength={1500}
+                            placeholder="Masalan: 2023-yilda viloyat markazida yangi koʻp tarmoqli shifoxona ishga tushirildi."
+                            onChange={(e) => {
+                              const next = { ...c.regionNotes };
+                              if (e.target.value) next[r.id] = e.target.value;
+                              else delete next[r.id];
+                              set("regionNotes", next);
+                            }}
+                          />
+                        </Field>
+                      </div>
+                    );
+                  })}
               </div>
             </div>
           )}

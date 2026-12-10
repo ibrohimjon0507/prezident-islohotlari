@@ -17,6 +17,7 @@ import { Footer, Header, useAnchor } from "./Chrome";
 import { UZ_REGIONS } from "@/lib/uzmap";
 import { bookDownloadUrl, coverLines, heroPhoto, lifePhoto, parseNum, youtubeId, type SiteContent } from "@/lib/content";
 import { esc } from "@/lib/site";
+import { REGION_STATS, STATS_YEARS, change, pct, usd } from "@/lib/regions";
 
 export const Arrow = () => (
   <svg className="arr" viewBox="0 0 24 24" aria-hidden="true">
@@ -69,6 +70,7 @@ function videoModal(l: SiteContent["lifeCards"][number], photo: string) {
 
 /** Kitob oʻqish oynasi faqat kerak boʻlganda yuklanadi (pdf.js katta) */
 const BookReader = dynamic(() => import("./BookReader"), { ssr: false });
+const RegionReport = dynamic(() => import("./RegionReport"), { ssr: false });
 
 const DlIcon = () => (
   <svg className="dl" viewBox="0 0 24 24" aria-hidden="true">
@@ -89,6 +91,17 @@ export default function Site({ c }: { c: SiteContent }) {
   const root = useRef<HTMLDivElement>(null);
   const [region, setRegion] = useState<string | null>(null);
   const [selOpen, setSelOpen] = useState(false);
+  const [report, setReport] = useState<string | null>(null);
+  const closeReport = useCallback(() => setReport(null), []);
+  const navReport = useCallback(
+    (dir: -1 | 1) => {
+      const i = sorted.findIndex((r) => r.id === report);
+      const next = sorted[(i + dir + sorted.length) % sorted.length].id;
+      setRegion(next);
+      setReport(next);
+    },
+    [report],
+  );
   const [year, setYear] = useState(2016);
   /** Ochiq kitob (0, 1, 2) — manzilda #kitob-1 koʻrinishida, ulashsa boʻladi */
   const [reading, setReading] = useState<number | null>(null);
@@ -337,12 +350,31 @@ export default function Site({ c }: { c: SiteContent }) {
                     ))}
                   </ul>
                 </div>
+                {region && REGION_STATS[region] && (
+                  <div className="rg-peek" key={region} aria-live="polite">
+                    <div>
+                      <b>{pct(REGION_STATS[region].grpIdx)}</b>
+                      <small>iqtisodiyot real oʻsishi</small>
+                    </div>
+                    <div>
+                      <b>{pct(REGION_STATS[region].invIdx)}</b>
+                      <small>investitsiyalar</small>
+                    </div>
+                    <div>
+                      <b>{change(REGION_STATS[region].exp[0], REGION_STATS[region].exp[1]).text}</b>
+                      <small>eksport ({usd(REGION_STATS[region].exp[1])})</small>
+                    </div>
+                    <p>
+                      {STATS_YEARS.from}–{STATS_YEARS.to} · Statistika agentligi
+                    </p>
+                  </div>
+                )}
                 <button
                   type="button"
                   className="btn btn-teal btn-wide"
                   onClick={() => {
-                    if (!regionName) return setSelOpen(true), toast("Avval hududni tanlang");
-                    openModal(`${tag("HUDUDLARDAGI OʻZGARISHLAR")}<h3>${esc(regionName)}</h3><p>Ushbu hudud boʻyicha 2016–2026 yillardagi islohotlar natijalari rasmiy manbalar asosida taqdim etiladi.</p>`);
+                    if (!region) return setSelOpen(true), toast("Avval hududni tanlang");
+                    setReport(region);
                   }}
                 >
                   Natijalarni koʻrish <Arrow />
@@ -493,6 +525,7 @@ export default function Site({ c }: { c: SiteContent }) {
       </main>
 
       <Footer c={c} />
+      {report && <RegionReport id={report} note={c.regionNotes[report]} onClose={closeReport} onNav={navReport} />}
       {reading !== null && c.books[reading]?.file && <BookReader book={c.books[reading]} onClose={closeBook} />}
     </div>
   );

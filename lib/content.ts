@@ -121,6 +121,8 @@ export const ContentSchema = z.object({
   booksUrl: link,
   social: z.object({ telegram: link, facebook: link, instagram: link, youtube: link }),
   contact: z.object({ enabled: z.boolean(), text: opt(200) }),
+  /** Hudud oynasidagi “Asosiy oʻzgarishlar” matni (xaritadagi id → matn). Raqamlar rasmiy statistikadan avtomatik olinadi. */
+  regionNotes: z.record(z.string().max(40), z.string().trim().max(1500, "Matn juda uzun (1500 belgigacha)")),
   quote: z.object({ text: req(300, "Iqtibos"), author: req(60, "Muallif"), source: opt(60) }),
   categories: z.array(CategorySchema).min(1, "Kamida bitta boʻlim boʻlsin").max(12),
   timeline: z.array(YearSchema).min(2).max(15),
@@ -171,6 +173,7 @@ export const DEFAULT_CONTENT: SiteContent = {
   booksUrl: "",
   social: { telegram: "", facebook: "", instagram: "", youtube: "" },
   contact: { enabled: true, text: "Taklif va murojaatlaringizni yuboring." },
+  regionNotes: {},
   quote: {
     text: "Xalq davlat organlariga emas, davlat organlari xalqimizga xizmat qilishi kerak.",
     author: "Shavkat Mirziyoyev",
@@ -232,6 +235,7 @@ export function migrate(raw: unknown): SiteContent {
       heroQuote: { ...DEFAULT_CONTENT.heroQuote, ...((r.heroQuote as object) ?? {}) },
       social: { ...DEFAULT_CONTENT.social, ...((r.social as object) ?? {}) },
       contact: { ...DEFAULT_CONTENT.contact, ...((r.contact as object) ?? {}) },
+      regionNotes: { ...DEFAULT_CONTENT.regionNotes, ...((r.regionNotes as object) ?? {}) },
       credit: { ...DEFAULT_CONTENT.credit, ...((r.credit as object) ?? {}) },
       // eski kontentda kitoblarning "file" maydoni yoʻq edi
       books: Array.isArray(r.books) ? (r.books as object[]).map((b) => ({ file: "", ...b })) : DEFAULT_CONTENT.books,
